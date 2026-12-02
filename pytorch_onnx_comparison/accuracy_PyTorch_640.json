@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "backend": "PyTorch",
+    "resolution": 640,
+    "images": 200,
+    "precision": 0.8985452998368512,
+    "recall": 0.8096901771126662,
+    "f1_from_mean_precision_recall": 0.8518068062464839,
+    "mAP50": 0.900040337618108,
+    "mAP50_95": 0.6713908492677915
+  },
+  "per_class": [
+    {
+      "backend": "PyTorch",
+      "resolution": 640,
+      "class": "open",
+      "precision": 0.6631690434018127,
+      "recall": 0.7822685732539536,
+      "mAP50": 0.7893070973885644,
+      "mAP50_95": 0.5426786495503624
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 640,
+      "class": "short",
+      "precision": 0.9416569552013128,
+      "recall": 0.7272727272727273,
+      "mAP50": 0.8958370057087097,
+      "mAP50_95": 0.5433374800142697
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 640,
+      "class": "mousebite",
+      "precision": 0.903681578790188,
+      "recall": 0.7607238922623419,
+      "mAP50": 0.8562782008001482,
+      "mAP50_95": 0.6195407219798315
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 640,
+      "class": "spur",
+      "precision": 0.9803028999808179,
+      "recall": 0.7318435754189944,
+      "mAP50": 0.9106472836116557,
+      "mAP50_95": 0.649606892950848
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 640,
+      "class": "copper",
+      "precision": 0.9637687495040567,
+      "recall": 0.9444043874912359,
+      "mAP50": 0.9697624322225907,
+      "mAP50_95": 0.8460043318645208
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 640,
+      "class": "pin-hole",
+      "precision": 0.9386925721429181,
+      "recall": 0.9116279069767442,
+      "mAP50": 0.9784100059769804,
+      "mAP50_95": 0.8271770192469157
+    }
+  ]
+}

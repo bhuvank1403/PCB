@@ -1,0 +1,78 @@
+# Python environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.cache
+
+# IDE and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Datasets
+DeepPCB/
+pcb_yolo/
+pcb_aligned_yolo/
+pcb_distorted_yolo/
+pcb_group_evaluation_yolo/
+pcb_group_disjoint_yolo/
+pcb_group_distorted_yolo/
+pcb_rotation_only_yolo/
+
+# Training runs
+runs/
+
+# Generated images
+aligned_images/
+annotation_previews/
+previews/
+validation_runs/
+frames/
+**/previews_*/
+
+# Model binaries
+*.pt
+*.onnx
+*.pth
+*.engine
+*.tflite
+*.safetensors
+
+# Archives
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
+# Sensitive information
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Temporary files
+*.tmp
+*.log
+# Additional generated datasets
+oracle_correction_results/**/images/
+oracle_correction_results/**/labels/
+oracle_correction_results/**/evaluation/
+
+# Camera captures
+camera_diagnostic_results/
+
+# Additional generated files
+*.onnx.data
+*.npy
+*.npz
+*.db
+*.sqlite
+*.sqlite3

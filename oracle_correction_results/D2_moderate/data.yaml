@@ -1,0 +1,11 @@
+path: C:/PCB/oracle_correction_results/D2_moderate
+train: images/val
+val: images/val
+nc: 6
+names:
+  0: open
+  1: short
+  2: mousebite
+  3: spur
+  4: copper
+  5: pin-hole

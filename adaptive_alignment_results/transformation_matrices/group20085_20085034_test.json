@@ -1,0 +1,30 @@
+{
+  "image": "group20085_20085034_test.jpg",
+  "selected_method": "ORIGINAL",
+  "reference_to_original": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0
+    ]
+  ],
+  "original_to_aligned": [
+    [
+      1.0,
+      -0.0,
+      0.0
+    ],
+    [
+      -0.0,
+      1.0,
+      0.0
+    ]
+  ],
+  "image_width": 640,
+  "image_height": 640
+}

@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "precision_format": "FP32",
+    "resolution": 640,
+    "images": 200,
+    "precision": 0.8985451997971127,
+    "recall": 0.8096902619817153,
+    "f1_from_mean_precision_recall": 0.8518068082587725,
+    "mAP50": 0.900040337618108,
+    "mAP50_95": 0.6713912660724414
+  },
+  "per_class": [
+    {
+      "precision_format": "FP32",
+      "resolution": 640,
+      "class": "open",
+      "precision": 0.6631690842604876,
+      "recall": 0.7822687166364225,
+      "mAP50": 0.7893070973885644,
+      "mAP50_95": 0.542681150378262
+    },
+    {
+      "precision_format": "FP32",
+      "resolution": 640,
+      "class": "short",
+      "precision": 0.9416563135990947,
+      "recall": 0.7272727272727273,
+      "mAP50": 0.8958370057087097,
+      "mAP50_95": 0.5433374800142697
+    },
+    {
+      "precision_format": "FP32",
+      "resolution": 640,
+      "class": "mousebite",
+      "precision": 0.903681635810435,
+      "recall": 0.7607243885782167,
+      "mAP50": 0.8562782008001482,
+      "mAP50_95": 0.6195407219798315
+    },
+    {
+      "precision_format": "FP32",
+      "resolution": 640,
+      "class": "spur",
+      "precision": 0.9803028931742818,
+      "recall": 0.7318435754189944,
+      "mAP50": 0.9106472836116557,
+      "mAP50_95": 0.649606892950848
+    },
+    {
+      "precision_format": "FP32",
+      "resolution": 640,
+      "class": "copper",
+      "precision": 0.9637687446734314,
+      "recall": 0.9444042570071874,
+      "mAP50": 0.9697624322225907,
+      "mAP50_95": 0.8460043318645208
+    },
+    {
+      "precision_format": "FP32",
+      "resolution": 640,
+      "class": "pin-hole",
+      "precision": 0.9386925272649463,
+      "recall": 0.9116279069767442,
+      "mAP50": 0.9784100059769804,
+      "mAP50_95": 0.8271770192469157
+    }
+  ]
+}

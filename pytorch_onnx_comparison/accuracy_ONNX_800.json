@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "backend": "ONNX",
+    "resolution": 800,
+    "images": 200,
+    "precision": 0.9067564363728197,
+    "recall": 0.8622651520864895,
+    "f1_from_mean_precision_recall": 0.8839513114086532,
+    "mAP50": 0.9259695983462563,
+    "mAP50_95": 0.7236248165444155
+  },
+  "per_class": [
+    {
+      "backend": "ONNX",
+      "resolution": 800,
+      "class": "open",
+      "precision": 0.7044735954328041,
+      "recall": 0.8392857142857143,
+      "mAP50": 0.8331030947744299,
+      "mAP50_95": 0.5925450520331794
+    },
+    {
+      "backend": "ONNX",
+      "resolution": 800,
+      "class": "short",
+      "precision": 0.976056214345446,
+      "recall": 0.8011363636363636,
+      "mAP50": 0.9424674541279092,
+      "mAP50_95": 0.6121195916159722
+    },
+    {
+      "backend": "ONNX",
+      "resolution": 800,
+      "class": "mousebite",
+      "precision": 0.8679583496564094,
+      "recall": 0.7927927927927928,
+      "mAP50": 0.879206215977636,
+      "mAP50_95": 0.6640812480455398
+    },
+    {
+      "backend": "ONNX",
+      "resolution": 800,
+      "class": "spur",
+      "precision": 0.9811472211227835,
+      "recall": 0.8100558659217877,
+      "mAP50": 0.921786040008421,
+      "mAP50_95": 0.6870976172426091
+    },
+    {
+      "backend": "ONNX",
+      "resolution": 800,
+      "class": "copper",
+      "precision": 0.9644392297771557,
+      "recall": 0.9628783154171621,
+      "mAP50": 0.9886430684022904,
+      "mAP50_95": 0.8848039224786499
+    },
+    {
+      "backend": "ONNX",
+      "resolution": 800,
+      "class": "pin-hole",
+      "precision": 0.9464640079023185,
+      "recall": 0.9674418604651163,
+      "mAP50": 0.990611716786851,
+      "mAP50_95": 0.9011014678505431
+    }
+  ]
+}

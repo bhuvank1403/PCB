@@ -1,0 +1,13 @@
+subset,class,instances
+G1_seen,open,212
+G1_seen,short,160
+G1_seen,mousebite,210
+G1_seen,spur,170
+G1_seen,copper,148
+G1_seen,pin-hole,145
+G2_unseen,open,447
+G2_unseen,short,318
+G2_unseen,mousebite,376
+G2_unseen,spur,313
+G2_unseen,copper,316
+G2_unseen,pin-hole,325

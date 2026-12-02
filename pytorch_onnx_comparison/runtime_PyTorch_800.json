@@ -1,0 +1,524 @@
+{
+  "summary": {
+    "backend": "PyTorch",
+    "resolution": 800,
+    "threads": 4,
+    "images": 50,
+    "model_size_mb": 5.576346,
+    "initialization_ms": 113.61629999919387,
+    "mean_preprocess_ms": 4.478826000158733,
+    "mean_inference_ms": 85.22421600016969,
+    "median_inference_ms": 83.78425000046263,
+    "p95_inference_ms": 110.97165000019231,
+    "std_inference_ms": 13.80711940264259,
+    "mean_preprocess_inference_ms": 89.70644600016385,
+    "p95_preprocess_inference_ms": 115.67312499882973,
+    "estimated_pre_nms_fps": 11.147470940919602,
+    "baseline_rss_mib": 594.359375,
+    "warm_rss_mib": 691.3359375,
+    "sampled_peak_rss_mib": 699.49609375,
+    "rss_increase_mib": 105.13671875
+  },
+  "per_image": [
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000063_test.jpg",
+      "preprocess_ms": 4.678499999499763,
+      "raw_inference_ms": 85.15270000134478,
+      "preprocess_plus_inference_ms": 89.83500000067579,
+      "rss_mib": 698.6640625
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000092_test.jpg",
+      "preprocess_ms": 4.363800000646734,
+      "raw_inference_ms": 78.59760000064853,
+      "preprocess_plus_inference_ms": 82.96560000053432,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000068_test.jpg",
+      "preprocess_ms": 4.5760000011796365,
+      "raw_inference_ms": 111.32670000006328,
+      "preprocess_plus_inference_ms": 115.9059999990859,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000089_test.jpg",
+      "preprocess_ms": 4.184600000371574,
+      "raw_inference_ms": 115.52729999857547,
+      "preprocess_plus_inference_ms": 119.7147999992012,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600020_test.jpg",
+      "preprocess_ms": 4.428300000654417,
+      "raw_inference_ms": 110.04599999978382,
+      "preprocess_plus_inference_ms": 114.47819999921194,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600012_test.jpg",
+      "preprocess_ms": 5.040399999415968,
+      "raw_inference_ms": 111.85660000046482,
+      "preprocess_plus_inference_ms": 116.90070000076958,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600007_test.jpg",
+      "preprocess_ms": 4.855200000747573,
+      "raw_inference_ms": 103.83579999870562,
+      "preprocess_plus_inference_ms": 108.69410000123025,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000099_test.jpg",
+      "preprocess_ms": 5.2157999998598825,
+      "raw_inference_ms": 89.75610000015877,
+      "preprocess_plus_inference_ms": 94.97480000027281,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000088_test.jpg",
+      "preprocess_ms": 5.013699999835808,
+      "raw_inference_ms": 110.37170000054175,
+      "preprocess_plus_inference_ms": 115.38849999851664,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000090_test.jpg",
+      "preprocess_ms": 4.764300001625088,
+      "raw_inference_ms": 95.2969000009034,
+      "preprocess_plus_inference_ms": 100.06439999961003,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000073_test.jpg",
+      "preprocess_ms": 4.266600000846665,
+      "raw_inference_ms": 103.97750000083761,
+      "preprocess_plus_inference_ms": 108.24710000088089,
+      "rss_mib": 698.66796875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000039_test.jpg",
+      "preprocess_ms": 4.254599998603226,
+      "raw_inference_ms": 106.2473999991198,
+      "preprocess_plus_inference_ms": 110.50580000119226,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000085_test.jpg",
+      "preprocess_ms": 4.338400000051479,
+      "raw_inference_ms": 89.5012000000861,
+      "preprocess_plus_inference_ms": 93.84270000009565,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000051_test.jpg",
+      "preprocess_ms": 4.876499999227235,
+      "raw_inference_ms": 76.6881999988982,
+      "preprocess_plus_inference_ms": 81.56869999947958,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000008_test.jpg",
+      "preprocess_ms": 4.548499999145861,
+      "raw_inference_ms": 77.82159999987925,
+      "preprocess_plus_inference_ms": 82.37390000067535,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000070_test.jpg",
+      "preprocess_ms": 4.408999999213847,
+      "raw_inference_ms": 67.71289999960572,
+      "preprocess_plus_inference_ms": 72.12540000000445,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000069_test.jpg",
+      "preprocess_ms": 4.942100000334904,
+      "raw_inference_ms": 65.99909999931697,
+      "preprocess_plus_inference_ms": 70.9435000007943,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000086_test.jpg",
+      "preprocess_ms": 4.733600000690785,
+      "raw_inference_ms": 76.24100000066392,
+      "preprocess_plus_inference_ms": 80.97790000101668,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600005_test.jpg",
+      "preprocess_ms": 4.077300000062678,
+      "raw_inference_ms": 80.94290000008186,
+      "preprocess_plus_inference_ms": 85.02309999857971,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600009_test.jpg",
+      "preprocess_ms": 4.203300000881427,
+      "raw_inference_ms": 92.55240000129561,
+      "preprocess_plus_inference_ms": 96.75880000031611,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000029_test.jpg",
+      "preprocess_ms": 4.424000000653905,
+      "raw_inference_ms": 85.05190000141738,
+      "preprocess_plus_inference_ms": 89.47970000008354,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000054_test.jpg",
+      "preprocess_ms": 4.3798999995487975,
+      "raw_inference_ms": 75.05790000141133,
+      "preprocess_plus_inference_ms": 79.4411000006221,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000097_test.jpg",
+      "preprocess_ms": 4.818499999601045,
+      "raw_inference_ms": 85.98309999979392,
+      "preprocess_plus_inference_ms": 90.80480000011448,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000043_test.jpg",
+      "preprocess_ms": 4.277199999705772,
+      "raw_inference_ms": 68.82129999939934,
+      "preprocess_plus_inference_ms": 73.10139999935927,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600000_test.jpg",
+      "preprocess_ms": 4.233700001350371,
+      "raw_inference_ms": 68.90349999957834,
+      "preprocess_plus_inference_ms": 73.14120000046387,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000066_test.jpg",
+      "preprocess_ms": 4.239300000335788,
+      "raw_inference_ms": 84.37770000091405,
+      "preprocess_plus_inference_ms": 88.62000000044645,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000091_test.jpg",
+      "preprocess_ms": 4.225399999995716,
+      "raw_inference_ms": 79.29630000035104,
+      "preprocess_plus_inference_ms": 83.52610000110872,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000007_test.jpg",
+      "preprocess_ms": 4.810300000826828,
+      "raw_inference_ms": 71.76590000017313,
+      "preprocess_plus_inference_ms": 76.5797999993083,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600006_test.jpg",
+      "preprocess_ms": 4.148199999690405,
+      "raw_inference_ms": 76.81650000085938,
+      "preprocess_plus_inference_ms": 80.9679000012693,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000014_test.jpg",
+      "preprocess_ms": 4.110100000616512,
+      "raw_inference_ms": 69.26260000000184,
+      "preprocess_plus_inference_ms": 73.37560000087251,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000050_test.jpg",
+      "preprocess_ms": 4.41560000035679,
+      "raw_inference_ms": 110.53770000035001,
+      "preprocess_plus_inference_ms": 114.95640000066487,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600021_test.jpg",
+      "preprocess_ms": 4.283099999156548,
+      "raw_inference_ms": 71.04970000000321,
+      "preprocess_plus_inference_ms": 75.33640000110609,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000063_test.jpg",
+      "preprocess_ms": 4.172900000412483,
+      "raw_inference_ms": 70.79950000115787,
+      "preprocess_plus_inference_ms": 74.97549999970943,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000104_test.jpg",
+      "preprocess_ms": 4.210600000078557,
+      "raw_inference_ms": 78.32579999922018,
+      "preprocess_plus_inference_ms": 82.54010000018752,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000085_test.jpg",
+      "preprocess_ms": 4.230000000461587,
+      "raw_inference_ms": 68.75610000133747,
+      "preprocess_plus_inference_ms": 72.98919999993814,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600037_test.jpg",
+      "preprocess_ms": 4.453400000784313,
+      "raw_inference_ms": 84.70000000124855,
+      "preprocess_plus_inference_ms": 89.15690000139875,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000068_test.jpg",
+      "preprocess_ms": 5.0241999997524545,
+      "raw_inference_ms": 91.03539999887289,
+      "preprocess_plus_inference_ms": 96.0637999996834,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000103_test.jpg",
+      "preprocess_ms": 4.131600000619073,
+      "raw_inference_ms": 67.43989999995392,
+      "preprocess_plus_inference_ms": 71.57469999947352,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000081_test.jpg",
+      "preprocess_ms": 4.849099999773898,
+      "raw_inference_ms": 91.41079999972135,
+      "preprocess_plus_inference_ms": 96.26549999848066,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600036_test.jpg",
+      "preprocess_ms": 4.230399999869405,
+      "raw_inference_ms": 78.96720000098867,
+      "preprocess_plus_inference_ms": 83.20040000035078,
+      "rss_mib": 699.4921875
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000090_test.jpg",
+      "preprocess_ms": 4.605500000252505,
+      "raw_inference_ms": 84.21869999983755,
+      "preprocess_plus_inference_ms": 88.82740000080958,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000082_test.jpg",
+      "preprocess_ms": 4.223500000080094,
+      "raw_inference_ms": 82.67809999961173,
+      "preprocess_plus_inference_ms": 86.90519999981916,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600047_test.jpg",
+      "preprocess_ms": 4.124700000829762,
+      "raw_inference_ms": 94.71059999850695,
+      "preprocess_plus_inference_ms": 98.83780000018305,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000087_test.jpg",
+      "preprocess_ms": 4.278099999282858,
+      "raw_inference_ms": 67.66659999993863,
+      "preprocess_plus_inference_ms": 71.94759999947564,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600041_test.jpg",
+      "preprocess_ms": 4.105200001504272,
+      "raw_inference_ms": 70.76630000119621,
+      "preprocess_plus_inference_ms": 74.87510000100883,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600038_test.jpg",
+      "preprocess_ms": 4.883600000539445,
+      "raw_inference_ms": 83.34980000108771,
+      "preprocess_plus_inference_ms": 88.23730000040086,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group50600_50600017_test.jpg",
+      "preprocess_ms": 4.841599999053869,
+      "raw_inference_ms": 87.86370000052557,
+      "preprocess_plus_inference_ms": 92.70889999970677,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group44000_44000074_test.jpg",
+      "preprocess_ms": 4.401700000016717,
+      "raw_inference_ms": 81.38030000009167,
+      "preprocess_plus_inference_ms": 85.784999999305,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000017_test.jpg",
+      "preprocess_ms": 4.86559999990277,
+      "raw_inference_ms": 87.05820000068343,
+      "preprocess_plus_inference_ms": 91.92750000147498,
+      "rss_mib": 699.49609375
+    },
+    {
+      "backend": "PyTorch",
+      "resolution": 800,
+      "threads": 4,
+      "image": "group77000_77000037_test.jpg",
+      "preprocess_ms": 4.173799999989569,
+      "raw_inference_ms": 93.70809999927587,
+      "preprocess_plus_inference_ms": 97.88499999922351,
+      "rss_mib": 699.49609375
+    }
+  ]
+}

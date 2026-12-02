@@ -1,0 +1,19 @@
+{
+  "resolution": 800,
+  "images": 50,
+  "mean_preprocess_ms": 5.476134000164166,
+  "mean_inference_ms": 53.233431999942695,
+  "mean_postprocess_ms": 0.8624600000985083,
+  "mean_total_ms": 59.57618199994613,
+  "median_total_ms": 57.7440499992008,
+  "p95_total_ms": 68.32578000030479,
+  "estimated_detection_fps": 16.785231386611922,
+  "reference_detections": 375,
+  "standalone_detections": 375,
+  "matched_detections": 375,
+  "unmatched_reference": 0,
+  "unmatched_standalone": 0,
+  "verified_images": 50,
+  "sampled_peak_rss_mib": 258.8671875,
+  "baseline_rss_mib": 117.1953125
+}
