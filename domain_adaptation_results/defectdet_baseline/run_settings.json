@@ -1,0 +1,46 @@
+{
+  "model": "onnx_export_results\\M2_FP32_800.onnx",
+  "model_sha256_before": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
+  "model_sha256_after": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
+  "host": "Windows-11-10.0.26300-SP0",
+  "threads": 4,
+  "opencv_threads": 1,
+  "confidence": 0.25,
+  "floor": 0.001,
+  "nms_iou": 0.7,
+  "cap": 1000,
+  "tile_size": 800,
+  "stride": 600,
+  "initial_rss_mib": 95.98046875,
+  "warmed_rss_mib": 225.796875,
+  "variants": {
+    "E1": [
+      "RGB whole",
+      "C1",
+      false
+    ],
+    "E2": [
+      "Grayscale whole",
+      "C2",
+      false
+    ],
+    "E3": [
+      "CLAHE whole",
+      "C3",
+      false
+    ],
+    "E4": [
+      "RGB tiled",
+      "C1",
+      true
+    ],
+    "E5": [
+      "CLAHE tiled",
+      "C3",
+      true
+    ]
+  },
+  "images": 223,
+  "opencv": "5.0.0",
+  "onnxruntime": "1.32.0"
+}

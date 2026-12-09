@@ -61,3 +61,15 @@ The installed reference and hardened engine subtract the same integer left/top p
 All 200 clean validation images have median residual noise proxy zero. Clean-sample quantiles in calibration therefore offer a zero cutoff. Texture, compression and sensor noise can move this statistic on camera data. Retain advisory mode and estimate its performance on independent physical captures before any enforcement.
 
 Fresh Windows replay measured 118.95 ms before hardening and 119.91 ms after. The observed maximum RSS changed from 269.07 to 265.62 MiB. Stage measurements and interpretation are in the [final hardening report](../FINAL_SOFTWARE_HARDENING_REPORT.md).
+
+## Phase 2 roadmap for manufactured green PCB inspection
+
+- [x] Research external releases and verify which documented stages match the deployment objective.
+- [x] Replay frozen M2 with isolated preprocessing and evaluation on the existing binary control. Reproduce both historical operating thresholds and preserve the deployment assets.
+- [ ] Acquire DefectDet and establish mask, finish, board family and unit provenance. Acquire PCB-Defect v2 and DsPCBSD+ or PCB-IND as exposed-copper controls.
+- [ ] Audit external pixels, ground truth, duplicates, similarity and overlap. Collect or license independently identified, defect-annotated green boards and verified good boards.
+- [ ] Lock target board-family splits and compare full-frame raw, dev-selected preprocessing and tiling. Report score uncertainty, open/short recall, board false alarms and edge resource costs.
+- [ ] Compare same-architecture transfer learning only if the frozen target baseline misses its agreed acceptance criteria. Evaluate mixed and stage-specific training on the same target designs if justified.
+- [ ] Profile capture-to-decision on native Raspberry Pi hardware and verify optical coverage using calibrated optics and externally adjudicated physical defects.
+
+[Dataset audit](../REAL_WORLD_DATASET_AUDIT.md) · [Frozen baseline report](../DOMAIN_ADAPTATION_BASELINE_REPORT.md) · [Training plan](../REAL_WORLD_TRAINING_PLAN.md)

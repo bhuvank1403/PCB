@@ -1,0 +1,224 @@
+{
+  "distribution": [
+    {
+      "code": "MP",
+      "name": "Missing pad",
+      "boxes": 233,
+      "images": 229,
+      "available_boxes": 190,
+      "available_images": 187,
+      "candidate_prefixes": 14,
+      "short_edge_px": [
+        33.56,
+        88.3,
+        136.76
+      ]
+    },
+    {
+      "code": "OC",
+      "name": "Open circuit",
+      "boxes": 271,
+      "images": 266,
+      "available_boxes": 226,
+      "available_images": 221,
+      "candidate_prefixes": 14,
+      "short_edge_px": [
+        28.76,
+        53.67,
+        136.66
+      ]
+    },
+    {
+      "code": "SC",
+      "name": "Short circuit",
+      "boxes": 267,
+      "images": 265,
+      "available_boxes": 223,
+      "available_images": 221,
+      "candidate_prefixes": 14,
+      "short_edge_px": [
+        1.65,
+        58.78,
+        115.76
+      ]
+    },
+    {
+      "code": "SP",
+      "name": "Spur",
+      "boxes": 262,
+      "images": 260,
+      "available_boxes": 216,
+      "available_images": 215,
+      "candidate_prefixes": 14,
+      "short_edge_px": [
+        28.33,
+        56.085,
+        101.11
+      ]
+    },
+    {
+      "code": "SPC",
+      "name": "Spurious copper",
+      "boxes": 259,
+      "images": 259,
+      "available_boxes": 216,
+      "available_images": 216,
+      "candidate_prefixes": 14,
+      "short_edge_px": [
+        21.36,
+        48.33,
+        247.26
+      ]
+    }
+  ],
+  "mismatches": [],
+  "invalid_boxes": [],
+  "identical_files": [],
+  "identical_rgb": [],
+  "near_pairs": 41,
+  "near_cross_prefix": 0,
+  "repeated_boxes": [],
+  "zero_boxes": [],
+  "boxes_per_image": {
+    "3": 4,
+    "4": 48,
+    "5": 209,
+    "6": 6,
+    "7": 1
+  },
+  "modes": {
+    "RGBA": 111,
+    "RGB": 112
+  },
+  "sizes_declared": 258,
+  "sizes_available": 216,
+  "segmentations": 0,
+  "crowd": 0,
+  "unusual_area": [],
+  "dimensions": {
+    "declared": {
+      "width": [
+        1332,
+        2002.0,
+        2369
+      ],
+      "height": [
+        1038,
+        2024.0,
+        2394
+      ]
+    },
+    "decoded": {
+      "width": [
+        1332,
+        2002,
+        2369
+      ],
+      "height": [
+        1038,
+        2020,
+        2394
+      ]
+    }
+  },
+  "groups": [
+    {
+      "prefix": 11,
+      "images": 16,
+      "available": 15,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 17,
+      "images": 16,
+      "available": 14,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 19,
+      "images": 16,
+      "available": 11,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 21,
+      "images": 36,
+      "available": 27,
+      "top": 18,
+      "bottom": 18
+    },
+    {
+      "prefix": 22,
+      "images": 36,
+      "available": 31,
+      "top": 18,
+      "bottom": 18
+    },
+    {
+      "prefix": 30,
+      "images": 16,
+      "available": 14,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 32,
+      "images": 16,
+      "available": 15,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 47,
+      "images": 16,
+      "available": 14,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 48,
+      "images": 16,
+      "available": 10,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 49,
+      "images": 12,
+      "available": 10,
+      "top": 8,
+      "bottom": 4
+    },
+    {
+      "prefix": 81,
+      "images": 16,
+      "available": 14,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 94,
+      "images": 24,
+      "available": 20,
+      "top": 12,
+      "bottom": 12
+    },
+    {
+      "prefix": 100,
+      "images": 16,
+      "available": 16,
+      "top": 8,
+      "bottom": 8
+    },
+    {
+      "prefix": 106,
+      "images": 16,
+      "available": 12,
+      "top": 8,
+      "bottom": 8
+    }
+  ]
+}

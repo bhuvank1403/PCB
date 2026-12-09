@@ -1,0 +1,11 @@
+variant,class_id,class_name,above_operating_threshold,affected_images,above_prediction_floor
+E1,2,mousebite,30,29,3705
+E1,5,pin-hole,3797,215,10662
+E2,2,mousebite,490,165,4826
+E2,5,pin-hole,9092,223,18545
+E3,2,mousebite,172,99,3239
+E3,5,pin-hole,4835,217,15505
+E4,2,mousebite,100,67,12756
+E4,5,pin-hole,15,13,4181
+E5,2,mousebite,31,23,2254
+E5,5,pin-hole,59,47,5592

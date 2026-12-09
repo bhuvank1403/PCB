@@ -1,0 +1,97 @@
+[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "3782070C7063A93BF9D10AAA832E94F738C70EA30EE857066A481436F2268E3A",
+        "Path":  "C:\\PCB\\onnx_export_results\\M2_FP32_640.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "ABFD1B470A6F6FECA30DA347EA3645250C31F3D30F95E18F551DA2E54372C759",
+        "Path":  "C:\\PCB\\onnx_export_results\\M2_FP32_800.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "F923DD42CB592D678258E70EB68C25294E871F405C023085F9B93CECCBF75FD8",
+        "Path":  "C:\\PCB\\onnx_export_results\\M2_FP32_960.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "B66B4313F3F6D1F91BB04D0572C582868F4974C8EC61E240F8623C00A4C79173",
+        "Path":  "C:\\PCB\\onnx_int8_results\\M2_FP32_640_prepared.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "5859724E86D01BA1E357E344365F14005254070826FF541C1A670A2E0DA0C594",
+        "Path":  "C:\\PCB\\onnx_int8_results\\M2_FP32_800_prepared.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "3AC2396F60B74ED20675060D1739B9B97F2BC50A05C6AFCF045B11F9A623373F",
+        "Path":  "C:\\PCB\\onnx_int8_results\\M2_FP32_960_prepared.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "4E0DBF8CC9D348EAD8A55997E2C3580C365FADE18FD4CE7C9F8A0CC4ADFA6019",
+        "Path":  "C:\\PCB\\onnx_int8_results\\M2_INT8_QDQ_640.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "6CE179D4CF722E103868161900E079833C94174E6B73FE0ABE0F0AAA4080779A",
+        "Path":  "C:\\PCB\\onnx_int8_results\\M2_INT8_QDQ_800.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "1DF7EA118BCDE967D55958E653DA70E5504ED24D82D305F9FEF7A9D5993DCCD6",
+        "Path":  "C:\\PCB\\onnx_int8_results\\M2_INT8_QDQ_960.onnx"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "495193C2BDCF93D1795668F0956D1F891BA8BEA9226A25F4A6A530BAC01F3A63",
+        "Path":  "C:\\PCB\\runs\\pcb_M2_group_baseline_img960\\weights\\best.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "8621E12DB439B21335C1EE3B49C95A593BCB45470A5F8F83B162D36BA06CB945",
+        "Path":  "C:\\PCB\\runs\\pcb_M2_group_baseline_img960\\weights\\last.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "732C13A20D10C5C97AC226C5CA9DB64CA2EBB198083ABED6BBE24A4AD13F2F27",
+        "Path":  "C:\\PCB\\runs\\pcb_M3_rotation_aware_img960\\weights\\best.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "50377580AD95A802BDBF62919FF01F58B8A85B6DF0212E714AAB520046291B3D",
+        "Path":  "C:\\PCB\\runs\\pcb_M3_rotation_aware_img960\\weights\\last.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "DA49BD439AFF93FED01ED1ADBA96CE7B491D7CB01AB32A69210E4C47B7629193",
+        "Path":  "C:\\PCB\\runs\\pcb_yolo11n_baseline\\weights\\best.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "356862891072121A40BCD503DBF3D10CF0943DD7E8C392D915BFD3256777C1CB",
+        "Path":  "C:\\PCB\\runs\\pcb_yolo11n_baseline\\weights\\last.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "630F1D0AFDB227A2F0972D1DDB278A3BC833FC21C8F671A8608324B666089976",
+        "Path":  "C:\\PCB\\runs\\pcb_yolo11n_img960\\weights\\best.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "A5ADCE03501C0297E2096E4E81D60E5A4B44DB33511CE44F144B9DD1C6EEDA50",
+        "Path":  "C:\\PCB\\runs\\pcb_yolo11n_img960\\weights\\last.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "9B09CC8BF347F0FC8A5F7657480587F25DB09B34BF33B0652110FB03A8AD4FEF",
+        "Path":  "C:\\PCB\\weights\\yolo26n.pt"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "0EBBC80D4A7680D14987A577CD21342B65ECFD94632BD9A8DA63AE6417644EE1",
+        "Path":  "C:\\PCB\\yolo11n.pt"
+    }
+]

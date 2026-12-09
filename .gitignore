@@ -1,7 +1,9 @@
 # Python environments
 .venv/
+.venv-*/
 venv/
 env/
+.conda/
 
 # Python cache
 __pycache__/
@@ -16,6 +18,8 @@ __pycache__/
 Thumbs.db
 
 # Datasets
+/datasets/
+/datasets_real_world/
 DeepPCB/
 pcb_yolo/
 pcb_aligned_yolo/
@@ -43,6 +47,8 @@ frames/
 *.engine
 *.tflite
 *.safetensors
+*.ckpt
+weights/
 
 # Archives
 *.zip
@@ -54,9 +60,17 @@ frames/
 # Sensitive information
 .env
 .env.*
+.aws/
+.ssh/
+.netrc
+.git-credentials
+*.p12
+*.pfx
 *.pem
 *.key
 credentials.json
+secrets.json
+secrets/
 
 # Temporary files
 *.tmp
@@ -76,7 +90,27 @@ camera_diagnostic_results/
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
 runtime_data/
+inspection_history/
 .ultralytics_tmp/
 Ultralytics/
 image_quality_robustness_results/checkpoints/
+
+# Domain adaptation visuals. Publish selected report figures and DefectDet comparisons.
+/domain_adaptation_results/**/*.jpg
+/domain_adaptation_results/**/*.png
+!/domain_adaptation_results/deep_pcb_reference/dev_comparison.png
+!/domain_adaptation_results/deep_pcb_reference/test_comparison.png
+!/domain_adaptation_results/defectdet_audit/originals.jpg
+!/domain_adaptation_results/defectdet_audit/annotated.jpg
+!/domain_adaptation_results/defectdet_audit/defect_closeups.jpg
+!/domain_adaptation_results/defectdet_audit/design_review_?.jpg
+!/domain_adaptation_results/defectdet_audit/short_box_outlier.png
+!/domain_adaptation_results/defectdet_baseline/*.png
+!/domain_adaptation_results/defectdet_baseline/E[1-5]_*.jpg

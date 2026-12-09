@@ -1,0 +1,132 @@
+{
+  "deep_pcb_reference": {
+    "domain": "binary",
+    "classes": {
+      "open": 0,
+      "short": 1,
+      "mousebite": 2,
+      "spur": 3,
+      "copper": 4,
+      "pin-hole": 5
+    }
+  },
+  "dspcbsd": {
+    "domain": "etched_AOI",
+    "classes": {
+      "OP": 0,
+      "SH": 1,
+      "MB": 2,
+      "SP": 3,
+      "SC": 4,
+      "HB": null,
+      "CS": null,
+      "CFO": null,
+      "BMFO": null,
+      "open": 0,
+      "short": 1,
+      "mouse bite": 2,
+      "spur": 3,
+      "spurious copper": 4,
+      "hole breakout": null,
+      "conductor scratch": null,
+      "conductor foreign object": null,
+      "base material foreign object": null
+    }
+  },
+  "pcb_defect_v1": {
+    "domain": "exposed_copper",
+    "classes": {
+      "open circuit": 0,
+      "short circuit": 1,
+      "mouse bite": 2,
+      "spur": 3,
+      "spurious copper": 4,
+      "missing pad": null
+    }
+  },
+  "pcb_defect_v2": {
+    "domain": "exposed_copper",
+    "classes": {
+      "open circuit": 0,
+      "short circuit": 1,
+      "mouse bite": 2,
+      "spur": 3,
+      "spurious copper": 4,
+      "missing pad": null
+    }
+  },
+  "pku_market_pcb": {
+    "domain": "coloured_synthetic",
+    "classes": {
+      "open circuit": 0,
+      "short": 1,
+      "mouse bite": 2,
+      "spur": 3,
+      "spurious copper": 4,
+      "missing hole": null,
+      "short circuit": 1
+    }
+  },
+  "tdd_net": {
+    "domain": "coloured_synthetic",
+    "classes": {
+      "open circuit": 0,
+      "short": 1,
+      "mouse bite": 2,
+      "spur": 3,
+      "spurious copper": 4,
+      "missing hole": null,
+      "short circuit": 1
+    }
+  },
+  "mdd_pcb": {
+    "domain": "unverified_coloured_synthetic",
+    "classes": {
+      "open circuit": 0,
+      "short": 1,
+      "mouse bite": 2,
+      "spur": 3,
+      "spurious copper": 4,
+      "missing hole": null,
+      "short circuit": 1
+    }
+  },
+  "pcb_ind": {
+    "domain": "etched_AOI",
+    "classes": {
+      "Mouse Bite": 2,
+      "Missing Copper": null,
+      "Scratch": null,
+      "Spurious Copper": 4,
+      "Copper Burr": 3,
+      "Stain": null,
+      "Short": 1,
+      "Open": 0
+    }
+  },
+  "defectdet": {
+    "domain": "unverified",
+    "classes": {
+      "Short Circuit": 1,
+      "Open Circuit": 0,
+      "Spurious Copper": 4,
+      "Spur": 3,
+      "Missing Pad": null
+    }
+  },
+  "boards_in_the_wild": {
+    "domain": "mixed_references",
+    "classes": {}
+  },
+  "green_bare_pcb": {
+    "domain": "green_solder_mask",
+    "classes": {
+      "open": 0,
+      "short": 1,
+      "mousebite": 2,
+      "spur": 3,
+      "copper": 4,
+      "pin-hole": 5
+    }
+  }
+}

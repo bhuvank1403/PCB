@@ -1,0 +1,11 @@
+﻿{
+  "dspcbsd": {"page": "https://figshare.com/articles/dataset/DsPCBSD_/24970329", "url": "https://ndownloader.figshare.com/files/44069552", "archive": "DsPCBSD+.zip", "size": 128541608, "checksum": "md5:508334b65bdaea7336f4c1b5d5a80a81"},
+  "pcb_defect_v1": {"page": "https://data.mendeley.com/datasets/vdj74sngvn/1", "mendeley": "vdj74sngvn", "version": 1},
+  "pcb_defect_v2": {"page": "https://data.mendeley.com/datasets/vdj74sngvn/2", "mendeley": "vdj74sngvn", "version": 2},
+  "defectdet": {"page": "https://data.mendeley.com/datasets/t9d9zs3bmb/1", "mendeley": "t9d9zs3bmb", "version": 1},
+  "pcb_ind": {"page": "https://doi.org/10.5281/zenodo.19723114", "zenodo": 19723114},
+  "pku_market_pcb": {"page": "https://robotics.pkusz.edu.cn/resources/dataset/"},
+  "tdd_net": {"page": "https://pan.baidu.com/s/1eAxDF4txpgMInxbmNDX0Zw"},
+  "mdd_pcb": {"page": "https://data.mendeley.com/datasets/fj4krvmrr5/4"},
+  "boards_in_the_wild": {"page": "https://huggingface.co/datasets/imandel/boards-in-the-wild"}
+}

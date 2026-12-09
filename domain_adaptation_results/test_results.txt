@@ -1,0 +1,52 @@
+﻿test_archive_traversal_is_rejected (test_domain_adaptation.TestAnnotations.test_archive_traversal_is_rejected) ... ok
+test_boundary_roundoff_and_invalid_boxes (test_domain_adaptation.TestAnnotations.test_boundary_roundoff_and_invalid_boxes) ... ok
+test_coco_rejects_orphan_annotation (test_domain_adaptation.TestAnnotations.test_coco_rejects_orphan_annotation) ... ok
+test_conversions (test_domain_adaptation.TestAnnotations.test_conversions) ... ok
+test_dhash_stable_for_identical_content (test_domain_adaptation.TestAnnotations.test_dhash_stable_for_identical_content) ... ok
+test_ap_with_false_positive_ranked_first (test_domain_adaptation.TestMetrics.test_ap_with_false_positive_ranked_first) ... ok
+test_matching_prioritizes_score_and_only_matches_once (test_domain_adaptation.TestMetrics.test_matching_prioritizes_score_and_only_matches_once) ... ok
+test_scope_and_ignored_regions_and_negatives (test_domain_adaptation.TestMetrics.test_scope_and_ignored_regions_and_negatives) ... ok
+test_binary_polarities_complement (test_domain_adaptation.TestPreprocessing.test_binary_polarities_complement) ... ok
+test_geometry_dtype_and_immutability (test_domain_adaptation.TestPreprocessing.test_geometry_dtype_and_immutability) ... ok
+test_tile_coordinates_and_cross_tile_nms (test_domain_adaptation.TestPreprocessing.test_tile_coordinates_and_cross_tile_nms) ... ok
+test_tile_coverage (test_domain_adaptation.TestPreprocessing.test_tile_coverage) ... ok
+test_state_precedence (test_pcb_system.TestConfidenceAndStatePolicy.test_state_precedence) ... ok
+test_threshold_boundaries (test_pcb_system.TestConfidenceAndStatePolicy.test_threshold_boundaries) ... ok
+test_dashboard_end_to_end_and_batch (test_pcb_system.TestInspectionServiceAndDashboard.test_dashboard_end_to_end_and_batch) ... ok
+test_engine_equivalence_and_roi (test_pcb_system.TestInspectionServiceAndDashboard.test_engine_equivalence_and_roi) ... ok
+test_missing_model_actionable_error (test_pcb_system.TestInspectionServiceAndDashboard.test_missing_model_actionable_error) ... ok
+test_runtime_dependency_isolation (test_pcb_system.TestInspectionServiceAndDashboard.test_runtime_dependency_isolation) ... ok
+test_extreme_frames_and_invalid_inputs (test_pcb_system.TestQualityAndGate.test_extreme_frames_and_invalid_inputs) ... ok
+test_gate_modes_and_provenance (test_pcb_system.TestQualityAndGate.test_gate_modes_and_provenance) ... ok
+test_mock_camera_releases_device (test_pcb_unit.CameraTests.test_mock_camera_releases_device) ... ok
+test_letterbox_and_inverse (test_pcb_unit.GeometryTests.test_letterbox_and_inverse) ... ok
+test_quality_configuration (test_pcb_unit.GeometryTests.test_quality_configuration) ... ok
+test_concurrent_upload_and_replay (test_pcb_unit.StorageAndHTTPTests.test_concurrent_upload_and_replay) ... ok
+test_failed_transaction_cleans_artifacts_and_budget_keeps_history (test_pcb_unit.StorageAndHTTPTests.test_failed_transaction_cleans_artifacts_and_budget_keeps_history) ... ok
+test_history_restart_export_and_artifacts (test_pcb_unit.StorageAndHTTPTests.test_history_restart_export_and_artifacts) ... ok
+test_replay_reports_and_persists_inference_error (test_pcb_unit.StorageAndHTTPTests.test_replay_reports_and_persists_inference_error) ... ok
+test_replay_validation_and_busy (test_pcb_unit.StorageAndHTTPTests.test_replay_validation_and_busy) ... ok
+test_request_body_deadline (test_pcb_unit.StorageAndHTTPTests.test_request_body_deadline) ... ok
+test_upload_dimensions_checked_before_decode (test_pcb_unit.StorageAndHTTPTests.test_upload_dimensions_checked_before_decode) ... ok
+test_upload_validation (test_pcb_unit.StorageAndHTTPTests.test_upload_validation) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 31 tests in 4.213s
+System.Management.Automation.RemoteException
+OK
+PCB inference engine initialized.
+Model: C:\PCB\onnx_export_results\M2_FP32_800.onnx
+Input size: 800
+Provider: ['CPUExecutionProvider']
+CPU threads: 4
+PCB inference engine initialized.
+Model: C:\PCB\onnx_export_results\M2_FP32_800.onnx
+Input size: 800
+Provider: ['CPUExecutionProvider']
+CPU threads: 4
+PCB inference engine initialized.
+Model: C:\PCB\onnx_export_results\M2_FP32_800.onnx
+Input size: 800
+Provider: ['CPUExecutionProvider']
+CPU threads: 4
+Python exit code 0

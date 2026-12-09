@@ -1,0 +1,16 @@
+class_name,image,annotation_id,x0,y0,x1,y1
+Missing pad,img238.png,1151,1211,821,1438,1045
+Missing pad,img180.png,879,491,234,716,466
+Missing pad,img18.png,88,683,113,980,355
+Open circuit,img143.png,694,709,386,889,577
+Open circuit,img105.png,513,1589,1223,1827,1415
+Open circuit,img66.png,323,396,1983,650,2181
+Short circuit,img198.png,968,84,946,240,1104
+Short circuit,img18.png,87,1259,659,1443,820
+Short circuit,img97.png,477,605,481,762,644
+Spur,img79.png,388,651,691,797,857
+Spur,img98.png,478,1079,354,1234,497
+Spur,img184.png,897,631,341,772,485
+Spurious copper,img168.png,821,191,1442,453,1815
+Spurious copper,img107.png,524,741,601,1020,1014
+Spurious copper,img148.png,723,1908,1215,2179,1688
