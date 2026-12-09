@@ -32,12 +32,12 @@
 - **Finding & Decision:** `multi_rule` substantially outperforms `sharpness_only` (especially on `gaussian_noise`, which raises Laplacian/Tenengrad sharpness). However, baseline sharpness/contrast shifts across the 3 DeepPCB groups reduce OOF clean acceptance to `81.0%`. Therefore, `quality_gate_results/quality_gate_config.json` is kept in **`advisory`** mode (`status: "synthetic_provisional"`), requiring recalibration on physical camera captures before enabling automatic `enforce` rejection.
 - **Outputs:** `quality_gate_results/logo_fold_comparison.csv`, `policy_comparison_oof.csv`, `provisional_per_image_decisions.csv`, `risk_coverage_curve.png`, `quality_gate_config.json`.
 
-## 3. ROI & Non-Square Input Verification (`verify_roi_nonsquare.py`)
+## 3. Historical ROI & Non-Square Input Verification
 - **Canvas ROI Equivalence:** 3 synthetic canvases (`landscape_odd` 1023×751, `portrait_odd` 721×983, `square_padded` 800×800) with pasted DeepPCB images achieved `0.0 px` max box difference and `0.0` max score difference after coordinate restoration.
 - **Ultralytics Non-Square Agreement (`rect=False, imgsz=800, conf=0.25, iou=0.70`):**
   - `portrait_480x640`: 3 detections, min IoU `0.999996`, max score err `4.77e-7`.
   - `landscape_640x480`: 8 detections, min IoU `1.000000`, max score err `1.61e-6`.
-  - `odd_639x479`: 10 detections, min IoU `0.987443`, max score err `3.43e-6` (sub-pixel `<0.25 px` difference due to integer `round(dh - 0.1)` in `pcb_inference_engine.py` vs float `dh` in Ultralytics `scale_boxes`).
+  - `odd_639x479`: 10 detections, min IoU `0.987443`, max score err `3.43e-6`. The historical floating-padding explanation was superseded by the effective gain comparison below.
   - `odd_511x613`: 9 detections, min IoU `0.994492`, max score err `2.50e-6`.
 - **Output:** `roi_verification_results/roi_verification_report.json`.
 
@@ -53,3 +53,11 @@
 - **ECC Alignment:** Improved correlation on test pairs but reduced detection AP95 (`80.55% -> 72.84%`) and added `214.65 ms` latency; excluded from default pipeline.
 - **Rotation-Aware Training (M3):** Improved severe geometric robustness (`56.31% -> 58.56%`) at the cost of clean AP95 (`74.49% -> 66.04%`); preserved as experimental alternative, M2 remains primary.
 - **INT8 QDQ Quantization:** Achieved ~69–70% file size reduction but increased laptop CPU latency (`+76.77%` to `+80.19%`) and RSS; preserved for future ARM evaluation only.
+
+## 6. Hardening verification
+
+The installed reference and hardened engine subtract the same integer left/top padding. The short side's effective resize gain is the rounded resized length divided by the original length. Using that gain improves 639×479 agreement to 0.999998093 IoU with 0.000061 px maximum coordinate error and identical detection count. The four cases cleared the 0.99 test threshold. Exact clean ground-truth metrics matched the stored per-image counts for all 200 images. All 331 detections in the paired 50-image replay matched exactly. [ROI results](../roi_verification_results/hardening_roi_report.json) · [Detection agreement](../benchmark_results/hardening_agreement.json)
+
+All 200 clean validation images have median residual noise proxy zero. Clean-sample quantiles in calibration therefore offer a zero cutoff. Texture, compression and sensor noise can move this statistic on camera data. Retain advisory mode and estimate its performance on independent physical captures before any enforcement.
+
+Fresh Windows replay measured 118.95 ms before hardening and 119.91 ms after. The observed maximum RSS changed from 269.07 to 265.62 MiB. Stage measurements and interpretation are in the [final hardening report](../FINAL_SOFTWARE_HARDENING_REPORT.md).

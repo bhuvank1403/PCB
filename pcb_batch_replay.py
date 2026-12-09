@@ -32,6 +32,10 @@ def build_deterministic_manifest(
     seed: int | None = None,
 ) -> list[Path]:
     """Return a deterministic ordered or seed-shuffled list of image paths."""
+    if not source_dir.is_dir():
+        raise FileNotFoundError(f"Replay image directory is unavailable: {source_dir}")
+    if limit is not None and (type(limit) is not int or limit < 1):
+        raise ValueError("Replay limit must be a positive integer.")
     files = sorted(
         p for p in source_dir.iterdir() if p.is_file() and p.suffix.lower() in VALID_EXTENSIONS
     )
@@ -120,6 +124,8 @@ def run_replay_benchmark(
     """Run deterministic dataset replay and measure application vs engine throughput."""
     if not manifest:
         raise ValueError("Replay manifest is empty.")
+    if type(warmup) is not int or warmup < 0:
+        raise ValueError("Warmup must be a nonnegative integer.")
 
     preloaded: list[tuple[str, np.ndarray]] = []
     for p in manifest:
@@ -130,13 +136,17 @@ def run_replay_benchmark(
 
     for i in range(max(0, warmup)):
         _, wimg = preloaded[i % len(preloaded)]
-        service.inspect_image(wimg, source="warmup", source_name="warmup", render_annotated=False)
+        result, _ = service.inspect_image(wimg, source="warmup", source_name="warmup", render_annotated=False)
+        if result["state"] == "ERROR":
+            raise RuntimeError(f"Replay warmup failed: {result['error']}")
 
     proc = psutil.Process()
     rss_samples_mb: list[float] = []
     app_latencies_ms: list[float] = []
     infer_latencies_ms: list[float] = []
     quality_latencies_ms: list[float] = []
+    stages = {name: [] for name in ("preprocess_ms", "postprocess_ms", "roi_ms", "draw_ms", "storage_ms")}
+    predictions = []
     state_counts: dict[str, int] = {}
 
     wall_start = perf_counter()
@@ -148,8 +158,10 @@ def run_replay_benchmark(
             source_name=name,
             render_annotated=render_annotated,
         )
+        storage_start = perf_counter()
         if store is not None:
             store.save_inspection(result, img, ann, save_images=False)
+        storage_ms = (perf_counter() - storage_start) * 1000
         iter_ms = (perf_counter() - iter_start) * 1000.0
 
         app_latencies_ms.append(iter_ms)
@@ -157,8 +169,17 @@ def run_replay_benchmark(
         infer_latencies_ms.append(float(timings["inference_ms"]))
         quality_latencies_ms.append(float(timings["quality_ms"]))
         st = result["state"]
+        if st == "ERROR":
+            raise RuntimeError(f"Replay failed on {name}: {result['error']}")
         state_counts[st] = state_counts.get(st, 0) + 1
         rss_samples_mb.append(proc.memory_info().rss / (1024.0 * 1024.0))
+        for key, samples in stages.items():
+            if key == "storage_ms":
+                if store is not None:
+                    samples.append(storage_ms)
+            else:
+                samples.append(float(timings[key]))
+        predictions.append(result["detections"])
 
         if interval_ms > 0.0:
             time.sleep(interval_ms / 1000.0)
@@ -171,6 +192,12 @@ def run_replay_benchmark(
     return {
         "source_mode": "dataset_replay_simulation",
         "manifest_count": n,
+        "manifest": [name for name, _ in preloaded],
+        "cpu_threads": service.threads,
+        "predictions": predictions,
+        "stages_ms": {key: {"mean": float(np.mean(samples)), "median": float(np.median(samples)),
+                           "p95": float(np.percentile(samples, 95))}
+                      for key, samples in stages.items() if samples},
         "warmup_runs": warmup,
         "render_annotated": render_annotated,
         "sqlite_logging": store is not None,
@@ -186,6 +213,7 @@ def run_replay_benchmark(
         },
         "quality_ms": {
             "mean": float(np.mean(quality_latencies_ms)),
+            "median": float(np.median(quality_latencies_ms)),
             "p95": float(np.percentile(quality_latencies_ms, 95)),
         },
         "application_e2e_ms": {
@@ -227,7 +255,7 @@ def main() -> None:
     q_cfg = (
         QualityGateConfig.from_json(args.quality_config)
         if args.quality_config is not None
-        else QualityGateConfig.disabled()
+        else None
     )
     service = PCBInspectionService(model_path=args.model, threads=args.threads, quality_config=q_cfg)
 

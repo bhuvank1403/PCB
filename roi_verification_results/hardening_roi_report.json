@@ -1,0 +1,119 @@
+{
+  "unit_tests": [
+    "full_image_and_immutability: PASS",
+    "odd_dims_and_normalized_rounding: PASS",
+    "empty_and_edge_clipping: PASS",
+    "invalid_and_oob_rejection: PASS"
+  ],
+  "canvas_roi_equivalence": [
+    {
+      "case": "landscape_odd",
+      "image": "group44000_44000062_test.jpg",
+      "canvas_shape": [
+        751,
+        1023,
+        3
+      ],
+      "roi_offset": [
+        187,
+        63
+      ],
+      "detections": 5,
+      "max_box_diff_px": 0.0,
+      "max_score_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "portrait_odd",
+      "image": "group44000_44000063_test.jpg",
+      "canvas_shape": [
+        983,
+        721,
+        3
+      ],
+      "roi_offset": [
+        41,
+        193
+      ],
+      "detections": 12,
+      "max_box_diff_px": 0.0,
+      "max_score_diff": 0.0,
+      "passed": true
+    },
+    {
+      "case": "square_padded",
+      "image": "group44000_44000064_test.jpg",
+      "canvas_shape": [
+        800,
+        800,
+        3
+      ],
+      "roi_offset": [
+        80,
+        80
+      ],
+      "detections": 9,
+      "max_box_diff_px": 0.0,
+      "max_score_diff": 0.0,
+      "passed": true
+    }
+  ],
+  "ultralytics_nonsquare_agreement": [
+    {
+      "case": "portrait_480x640",
+      "image": "group44000_44000062_test.jpg",
+      "crop_shape": [
+        640,
+        480,
+        3
+      ],
+      "detections": 3,
+      "min_iou": 0.9999957084655762,
+      "max_score_err": 4.76837158203125e-07,
+      "max_box_diff_px": 0.0001220703125,
+      "passed": true
+    },
+    {
+      "case": "landscape_640x480",
+      "image": "group44000_44000063_test.jpg",
+      "crop_shape": [
+        480,
+        640,
+        3
+      ],
+      "detections": 8,
+      "min_iou": 1.0,
+      "max_score_err": 1.6093254089355469e-06,
+      "max_box_diff_px": 0.0,
+      "passed": true
+    },
+    {
+      "case": "odd_639x479",
+      "image": "group44000_44000064_test.jpg",
+      "crop_shape": [
+        479,
+        639,
+        3
+      ],
+      "detections": 10,
+      "min_iou": 0.9999980926513672,
+      "max_score_err": 3.427267074584961e-06,
+      "max_box_diff_px": 6.103515625e-05,
+      "passed": true
+    },
+    {
+      "case": "odd_511x613",
+      "image": "group44000_44000065_test.jpg",
+      "crop_shape": [
+        613,
+        511,
+        3
+      ],
+      "detections": 9,
+      "min_iou": 0.9999975562095642,
+      "max_score_err": 2.5033950805664062e-06,
+      "max_box_diff_px": 3.0517578125e-05,
+      "passed": true
+    }
+  ]
+}

@@ -84,7 +84,7 @@ def letterbox(image, size):
 
     return (
         tensor[None, ...],
-        ratio,
+        (new_width / width, new_height / height),
         left,
         top
     )
@@ -306,7 +306,12 @@ def decode_predictions(
     boxes[:, [0, 2]] -= pad_x
     boxes[:, [1, 3]] -= pad_y
 
-    boxes /= ratio
+    if np.isscalar(ratio):
+        boxes /= ratio
+    else:
+        scale_x, scale_y = ratio
+        boxes[:, [0, 2]] /= scale_x
+        boxes[:, [1, 3]] /= scale_y
 
     height, width = original_shape[:2]
 

@@ -4,7 +4,7 @@
 The PCB inspection software prototype is structured as a modular, dependency-isolated runtime pipeline built around ONNX Runtime (`CPUExecutionProvider`), OpenCV, and NumPy—with **zero** runtime dependency on PyTorch or Ultralytics.
 
 ```
-Input Image (Upload / Batch / Dataset Replay)
+Input Image (Upload / Batch / Dataset Replay / Explicit Physical Capture)
    │
    ▼
 [pcb_roi.py]           Manual ROISpec (pixel or normalized) or full-image fallback
@@ -33,21 +33,33 @@ Input Image (Upload / Batch / Dataset Replay)
 - `pcb_inspection.py`: `PCBInspectionService`, `categorize_detections`, `determine_inspection_state`, `draw_inspection_result`.
 - `pcb_storage.py`: `InspectionStore` (SQLite with WAL mode, foreign keys, schema versioning, UUID artifact storage, formula-injection-safe CSV export).
 - `pcb_batch_replay.py`: CLI for batch folder inspection and deterministic validation-set replay benchmarking.
-- `pcb_dashboard.py`: Localhost-only (`127.0.0.1`) HTTP server using Python stdlib `ThreadingHTTPServer` (chosen over Flask to keep runtime dependencies minimal and portable).
+- `pcb_dashboard.py` serves the loopback UI and API. It admits up to eight request workers and one upload, replay or capture operation at a time. Body reads have a ten-second deadline. Native model or camera calls can continue independently of a client timeout.
+- `pcb_camera.py` opens a configured device only during an explicit capture, requests width/height and optional focus/exposure, reads and timestamps a frame, and releases the device even on failure. Availability is verified at capture time. Dataset replay, physical capture and simulated camera are distinct source categories.
+- Pillow inspects image dimensions before OpenCV decode. NumPy converts to FP32 RGB NCHW, and ONNX Runtime runs on CPU. The inverse maps XYXY edges through actual integer letterbox borders and axis-specific rounded gains. ROI restoration adds the crop origin.
 
 ## HTTP API Endpoints (`pcb_dashboard.py`)
 - `GET /`: Responsive HTML/CSS/JS dashboard UI.
-- `GET /api/health`: Model ID, SHA-256 hash, input resolution, quality-gate mode/status, replay availability.
-- `POST /api/inspect`: Multipart image upload (max 16 MB, max 16.77 MP), optional `roi_json`, returns stored inspection JSON.
-- `POST /api/replay`: Deterministic step replay from `pcb_group_disjoint_yolo/images/val` (labeled `dataset_replay`).
-- `GET /api/history?limit=25&offset=0`: Paginated inspection history.
+- `GET /api/health` returns model, SHA-256, input resolution, platform, CPU threads, gate, camera/replay availability and storage budget.
+- `POST /api/inspect` accepts one JPEG, PNG, BMP, WebP or TIFF file in the multipart `image` field. It accepts an optional `roi_json` object with numeric `x`, `y`, `width`, `height` and optional Boolean `normalized`. The body is limited to 16 MiB, and the decoded image to 16,777,216 pixels and 8192 pixels per side.
+- `POST /api/replay` accepts a JSON object with integer `start_index` in the available dataset and `count` from 1 through 20. It returns `processed`, `next_index`, `measured_fps` and `last_inspection`. The browser requests one frame at a time to show progress.
+- `POST /api/camera` accepts `{}` and captures one frame when a camera is configured. The default deployment disables hardware capture. It returns 503 when capture is unavailable.
+- `GET /api/history?limit=25&offset=0` returns paginated records. Limit is 1 through 200. Optional filters are `search` (filename substring), `state`, `source` and `defect`.
+- `GET /api/analytics` aggregates stored inspection states, classes, confidence bands and the latest 20 inspection timings.
 - `GET /api/inspection/<id>`: Full inspection record, quality metrics, timings, and detections.
 - `GET /api/inspection/<id>/image/<original|annotated>`: Validated PNG artifact bytes.
 - `GET /api/export`: Downloadable CSV summary with spreadsheet formula-injection escaping.
+
+The API returns 400 for malformed inputs, 403 for a nonlocal Host or Origin, 409 when another operation owns the inspection slot, 413 for oversized payloads, 422 for a persisted inspection `ERROR` and 507 when the storage budget is reached. A disconnected client may miss a completed transaction. Inspect history before retrying an uncertain operation.
+
+## Storage and performance
+
+The database uses WAL, foreign keys and transactional inspection/detection inserts. Original and annotated artifacts use UUID names alongside the database. Successful commits reference the written PNGs. Exception handling removes newly created files when an insert fails. A process crash can leave unreferenced files. The configurable dashboard budget includes database files, SQLite sidecars and artifact PNGs. There is an 80% warning and no automatic deletion. Live results report measured persistence and sampled RSS. Historical records keep the inspection stage timings, with application latency including persistence available in the live response.
 
 ## State Precedence Policy
 1. **ERROR**: Invalid/unreadable image, failed ROI, model error, or non-finite output.
 2. **REACQUIRE_REQUIRED**: Active `enforce` quality gate rejected the frame.
 3. **DEFECT_FLAGGED**: At least one detection with `score > 0.55` (also displays `review` detections and any quality warnings).
 4. **REVIEW_REQUIRED**: No `high` detections, but at least one `review` detection (`0.25 < score <= 0.55`) OR an `advisory` quality warning.
-5. **NO_DEFECT_DETECTED**: Acceptable quality and zero retained detections (`> 0.25`). Does **not** certify electrical integrity or industrial pass.
+5. **NO_DEFECT_DETECTED**: The inspection retained zero visual detections above 0.25, and the quality policy did not require action. Electrical integrity requires separate testing.
+
+Confidence scores are detector outputs and are not calibrated probabilities.

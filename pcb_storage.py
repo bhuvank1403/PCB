@@ -8,6 +8,7 @@ import json
 import sqlite3
 import threading
 import uuid
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -16,21 +17,28 @@ import numpy as np
 
 
 SCHEMA_VERSION = "1"
-FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n", "＝", "＋", "－", "＠")
 
 
 def sanitize_csv_cell(value: Any) -> str:
     """Prevent spreadsheet formula injection in exported CSV text cells."""
     text = "" if value is None else str(value)
-    if text.startswith(FORMULA_PREFIXES):
+    if text.startswith(FORMULA_PREFIXES) or text.lstrip().startswith(FORMULA_PREFIXES):
         return "'" + text
     return text
+
+
+class StorageFullError(OSError):
+    pass
 
 
 class InspectionStore:
     """Thread-safe SQLite store for inspection records, detections, and local artifacts."""
 
-    def __init__(self, db_path: Path | str, artifacts_dir: Path | str | None = None) -> None:
+    def __init__(self, db_path: Path | str, artifacts_dir: Path | str | None = None, max_bytes: int | None = None) -> None:
+        if max_bytes is not None and (type(max_bytes) is not int or max_bytes <= 0):
+            raise ValueError("Storage budget must be a positive integer.")
+        self.max_bytes = max_bytes
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.artifacts_dir = (
@@ -40,14 +48,33 @@ class InspectionStore:
         self.ann_dir = self.artifacts_dir / "annotated"
         self.orig_dir.mkdir(parents=True, exist_ok=True)
         self.ann_dir.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._init_db()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
         conn = sqlite3.connect(str(self.db_path), timeout=15.0, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
-        return conn
+        with closing(conn), conn:
+            yield conn
+
+    def storage_status(self) -> dict[str, Any]:
+        with self._lock:
+            files = [self.db_path, Path(str(self.db_path) + "-wal"), Path(str(self.db_path) + "-shm")]
+            files.extend(self.orig_dir.glob("*.png"))
+            files.extend(self.ann_dir.glob("*.png"))
+            used = sum(path.stat().st_size for path in files if path.is_file())
+        return {
+            "used_bytes": used,
+            "limit_bytes": self.max_bytes,
+            "warning": self.max_bytes is not None and used >= self.max_bytes * 0.8,
+        }
+
+    def checkpoint(self) -> tuple:
+        """Explicitly checkpoint the WAL without deleting inspection records."""
+        with self._lock, self._connect() as conn:
+            return tuple(conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone())
 
     def _init_db(self) -> None:
         with self._lock:
@@ -121,7 +148,19 @@ class InspectionStore:
         annotated_image: np.ndarray | None = None,
         save_images: bool = True,
     ) -> int:
-        """Persist an inspection result and its detections in a single transaction."""
+        """Persist detections and clean up newly written artifacts if the transaction fails."""
+        created = []
+        with self._lock:
+            if self.max_bytes is not None and self.storage_status()["used_bytes"] >= self.max_bytes:
+                raise StorageFullError("Inspection storage budget reached.")
+            try:
+                return self._save(result, original_image, annotated_image, save_images, created)
+            except BaseException:
+                for path in created:
+                    path.unlink(missing_ok=True)
+                raise
+
+    def _save(self, result, original_image, annotated_image, save_images, created):
         orig_rel: str | None = None
         ann_rel: str | None = None
 
@@ -129,12 +168,18 @@ class InspectionStore:
             uid = uuid.uuid4().hex
             if original_image is not None:
                 orig_file = self.orig_dir / f"{uid}.png"
-                if cv2.imwrite(str(orig_file), original_image):
-                    orig_rel = orig_file.name
+                created.append(orig_file)
+                if not cv2.imwrite(str(orig_file), original_image):
+                    raise OSError("Could not write original artifact.")
+                orig_rel = orig_file.name
             if annotated_image is not None:
                 ann_file = self.ann_dir / f"{uid}_ann.png"
-                if cv2.imwrite(str(ann_file), annotated_image):
-                    ann_rel = ann_file.name
+                created.append(ann_file)
+                if not cv2.imwrite(str(ann_file), annotated_image):
+                    raise OSError("Could not write annotated artifact.")
+                ann_rel = ann_file.name
+        if created and self.max_bytes is not None and self.storage_status()["used_bytes"] > self.max_bytes:
+            raise StorageFullError("Inspection artifacts exceed the storage budget.")
 
         quality = result.get("quality")
         quality_status = quality.get("gate_status") if isinstance(quality, dict) else None
@@ -193,23 +238,29 @@ class InspectionStore:
                 conn.commit()
                 return inspection_id
 
-    def list_history(self, limit: int = 25, offset: int = 0) -> dict[str, Any]:
+    def list_history(self, limit: int = 25, offset: int = 0, *, search="", state="", source="", defect="") -> dict[str, Any]:
         limit = max(1, min(int(limit), 200))
-        offset = max(0, int(offset))
+        offset = min(2**63 - 1, max(0, int(offset)))
+        where = """WHERE (? = '' OR instr(lower(i.source_name), lower(?)) > 0)
+                   AND (? = '' OR i.state = ?) AND (? = '' OR i.source = ?)
+                   AND (? = '' OR EXISTS (SELECT 1 FROM detections d
+                        WHERE d.inspection_id = i.id AND d.class_name = ?))"""
+        filters = (search, search, state, state, source, source, defect, defect)
         with self._lock:
             with self._connect() as conn:
-                total = int(conn.execute("SELECT COUNT(*) FROM inspections;").fetchone()[0])
+                total = int(conn.execute(f"SELECT COUNT(*) FROM inspections i {where}", filters).fetchone()[0])
                 rows = conn.execute(
-                    """
+                    f"""
                     SELECT i.*,
                            (SELECT COUNT(*) FROM detections d WHERE d.inspection_id = i.id) AS total_det,
                            (SELECT COUNT(*) FROM detections d WHERE d.inspection_id = i.id AND d.band = 'high') AS high_det,
                            (SELECT COUNT(*) FROM detections d WHERE d.inspection_id = i.id AND d.band = 'review') AS review_det
                     FROM inspections i
+                    {where}
                     ORDER BY i.id DESC
                     LIMIT ? OFFSET ?;
                     """,
-                    (limit, offset),
+                    (*filters, limit, offset),
                 ).fetchall()
 
         items = []
@@ -233,6 +284,18 @@ class InspectionStore:
                 }
             )
         return {"total": total, "limit": limit, "offset": offset, "items": items}
+
+    def analytics(self) -> dict[str, Any]:
+        with self._lock, self._connect() as conn:
+            states = dict(conn.execute("SELECT state, count(*) FROM inspections GROUP BY state"))
+            classes = dict(conn.execute("SELECT class_name, count(*) FROM detections GROUP BY class_name"))
+            bands = dict(conn.execute("SELECT band, count(*) FROM detections GROUP BY band"))
+            recent = conn.execute("SELECT id, timing_json FROM inspections ORDER BY id DESC LIMIT 20").fetchall()
+        return {
+            "inspection_count": sum(states.values()), "states": states, "classes": classes, "bands": bands,
+            "recent": [{"id": row[0], "total_ms": json.loads(row[1] or "{}").get("total_ms")}
+                       for row in reversed(recent)],
+        }
 
     def get_inspection(self, inspection_id: int) -> dict[str, Any] | None:
         with self._lock:

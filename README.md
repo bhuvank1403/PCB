@@ -2,10 +2,12 @@
 
 A software prototype for quality-aware bare-PCB micro-defect inspection using a standalone ONNX Runtime YOLO11n detector (`M2_FP32_800.onnx`), configurable ROI extraction, native-resolution image quality assessment, two-level confidence categorization, SQLite persistence, and a localhost web dashboard.
 
-> **Current Stage:** Verified **software prototype** evaluated on DeepPCB data (laptop x86_64). Physical camera acquisition, lighting rig, bare PCB samples, and Raspberry Pi 4B hardware benchmarking are pending hardware availability.
+> **Current stage:** Hardened software prototype verified on Windows x86_64 with DeepPCB validation data. Physical camera acquisition, lighting, bare PCB trials and Raspberry Pi benchmarking await hardware.
+
+[Final hardening report](FINAL_SOFTWARE_HARDENING_REPORT.md) · [Verification commands](SOFTWARE_VERIFICATION_REPORT.md) · [Hardware validation checklist](HARDWARE_VALIDATION_CHECKLIST.md)
 
 ## Key Features
-- **Zero-PyTorch Standalone Runtime:** Uses `onnxruntime`, `opencv-python-headless`, `numpy`, and `psutil` (`requirements_runtime.txt`). No `torch` or `ultralytics` in the inference/dashboard process.
+- **Standalone CPU runtime.** Uses ONNX Runtime, OpenCV Headless, NumPy, Pillow for image-header checks, and psutil. The research environment is required only for selected verification experiments.
 - **Configurable ROI (`pcb_roi.py`):** Manual pixel or normalized ROI with full-image fallback and exact coordinate restoration.
 - **Quality-Aware Policy (`pcb_quality.py`):** Computes 8 image quality metrics (Laplacian variance, Tenengrad, grayscale mean/std, dark/bright clipping %, 3×3 median residual noise proxy, P95–P5 dynamic range) with `disabled`, `advisory`, or `enforce` modes.
 - **Two-Level Confidence & State Policy (`pcb_inspection.py`):**
@@ -33,9 +35,9 @@ pip install -r requirements_runtime.txt
 
 ### 1. Launch Localhost Dashboard
 ```bash
-python pcb_dashboard.py --host 127.0.0.1 --port 8000 --quality-config quality_gate_results/quality_gate_config.json
+python pcb_dashboard.py
 ```
-Open `http://127.0.0.1:8000` in a browser.
+Open `http://127.0.0.1:8000` in a browser. On Windows PowerShell use `.\.venv\Scripts\python.exe pcb_dashboard.py` to use the existing environment directly. The default quality mode is advisory. Use `python deployment/run.py deployment/config.json` for file-based configuration. The configuration supports model, threads, storage budget, ROI and camera settings.
 
 ### 2. Batch Folder Inspection CLI
 ```bash
@@ -44,12 +46,14 @@ python pcb_batch_replay.py --quality-config quality_gate_results/quality_gate_co
 
 ### 3. Deterministic Dataset Replay Benchmark
 ```bash
-python pcb_batch_replay.py --quality-config quality_gate_results/quality_gate_config.json replay --limit 50 --seed 42 --warmup 5 --output-json benchmark_results/replay_benchmark.json
+python pcb_batch_replay.py --threads 4 replay --limit 50 --seed 42 --warmup 5 --db-path runtime_data/my_replay/history.sqlite --output-json benchmark_results/my_replay.json
 ```
-Example measured output (laptop x86_64, 50 validation images, `M2_FP32_800.onnx`, 4 CPU threads, annotation + SQLite logging enabled):
+Historical measured output (laptop x86_64, 50 validation images, `M2_FP32_800.onnx`, 4 CPU threads, annotation + SQLite logging enabled):
 - Engine inference: mean `43.16 ms` (`23.17 FPS` estimated engine throughput)
 - End-to-end application: mean `76.33 ms`, p95 `82.82 ms` (`13.09 FPS` measured application throughput)
 - Sampled RSS: `263.83–268.57 MiB`
+
+The fresh paired replay measured 118.95 ms before and 119.91 ms after hardening, with exactly matching detections. Use a fresh output filename and database for each run. [Comparison and methodology](FINAL_SOFTWARE_HARDENING_REPORT.md)
 
 ### 4. Run Verification Tests
 ```bash
@@ -63,6 +67,6 @@ python -m unittest discover -s tests -v
 - [docs/PROGRESS.md](docs/PROGRESS.md) — Execution log, commands, and blockers.
 
 ## Known Limitations
-- **Synthetic dataset only:** DeepPCB contains 0 defect-free validation images; board-level false rejection cannot be measured yet.
+- **Dataset scope.** This validation split has zero defect-free images. DeepPCB uses PCB imagery with prepared defect examples, and the quality experiment adds synthetic corruptions. Validation results cannot establish physical inspection accuracy or board-level false rejection.
 - **Provisional quality gate:** `quality_gate_results/quality_gate_config.json` is kept in `advisory` mode (`synthetic_provisional`) because DeepPCB group shifts lowered leave-one-group-out clean acceptance to 81.0%. Physical camera recalibration is required before enabling automatic rejection.
 - **No physical hardware validation yet:** Camera acquisition, lighting, physical scale calibration, and Raspberry Pi 4B ARM64 benchmarks are blocked until hardware is available.

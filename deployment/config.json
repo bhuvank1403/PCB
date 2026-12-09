@@ -1,0 +1,13 @@
+{
+  "model": "../onnx_export_results/M2_FP32_800.onnx",
+  "sha256": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
+  "threads": 4,
+  "quality_config": "../quality_gate_results/quality_gate_config.json",
+  "quality_mode": "advisory",
+  "database": "../runtime_data/pcb_inspections.sqlite3",
+  "replay_dir": "../pcb_group_disjoint_yolo/images/val",
+  "storage_max_bytes": 1073741824,
+  "roi": null,
+  "camera": null,
+  "port": 8000
+}

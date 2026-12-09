@@ -7,14 +7,18 @@
 - **Recommended OS:** 64-bit Raspberry Pi OS (aarch64 / Debian Bookworm or newer) with Python 3.11/3.12.
 - **Note:** Verify `onnxruntime` and `opencv-python-headless` aarch64 wheel availability on the target OS before locking package versions.
 
-## 2. Runtime Installation (No PyTorch / Ultralytics / CUDA)
+## 2. Runtime installation
+
+Copy the repository runtime, `deployment/`, the quality JSON and the ONNX model. The validation image directory is optional for the dashboard and required for replay. Run these commands from the deployment root.
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements_runtime.txt
+uname -m
+sh deployment/install.sh
+.venv-arm/bin/python deployment/run.py deployment/config.json --verify
+sh deployment/launch.sh
 ```
-If `opencv-python-headless` wheel build fails on ARM, use the OS package (`sudo apt install python3-opencv`) with `--system-site-packages` or pin a compatible wheel.
+
+Expect `aarch64` and verify the CPU session before starting. The installer uses wheels and fails when an appropriate wheel is unavailable for the OS and Python ABI. Check interpreter architecture and Python version first. If using distro OpenCV, use a venv with system site packages and avoid installing a second OpenCV package into it. No GPU, PyTorch or Ultralytics is required.
 
 ## 3. Model Deployment & Integrity Check
 Copy the exported ONNX models privately to the device (do not publish weights without authorization) and verify SHA-256 checksums:
@@ -26,25 +30,43 @@ Copy the exported ONNX models privately to the device (do not publish weights wi
 sha256sum onnx_export_results/M2_FP32_*.onnx
 ```
 
-## 4. Headless Startup & Dashboard
-```bash
-# Headless batch inspection
-python pcb_batch_replay.py --model onnx_export_results/M2_FP32_800.onnx --threads 4 batch --input-dir /path/to/images --output-csv results.csv
+## 4. Configuration and service
 
-# Localhost dashboard
-python pcb_dashboard.py --host 127.0.0.1 --port 8000 --model onnx_export_results/M2_FP32_800.onnx --quality-config quality_gate_results/quality_gate_config.json
+Edit `deployment/config.json`. Model, database, replay and quality paths resolve relative to that JSON file. Set the model and corresponding SHA-256, CPU threads, quality mode, optional pixel or normalized ROI and storage budget. Camera configuration defaults to `null`. The dashboard is available on the Pi through `http://127.0.0.1:8000`.
+
+```bash
+.venv-arm/bin/python pcb_batch_replay.py --threads 4 batch --input-dir /path/to/images --output-csv results.csv
+.venv-arm/bin/python deployment/run.py deployment/config.json --checkpoint
 ```
 
+The optional `deployment/pcb-inspection.service` assumes a `pcb` account and an installation at `/opt/pcb`. Adapt those values and make the configured storage directory writable by the service account before installing the unit. Use the checkpoint command with the dashboard stopped for maintenance. For retention, stop the server, checkpoint and back up the database and sibling `artifacts/` as a unit. Configure a new database in a fresh directory to rotate storage while keeping the archive.
+
 ## 5. Mandatory Future ARM Benchmark Protocol
+
+```bash
+PCB_THREADS=4 sh deployment/benchmark.sh onnx_export_results/M2_FP32_800.onnx runtime_data/arm_trial_01
+```
+
+Create the output parent directory first and choose a fresh run directory. The script uses 50 validation frames, seed 42, five warmups and SQLite metadata persistence. Use `PCB_VALIDATION_DIR` to name another copy of the same manifest source. Measurements remain local to the board running the script.
 Run the same preloaded sample manifest across:
 - **Models:** `M2_FP32_640.onnx`, `M2_FP32_800.onnx`, `M2_FP32_960.onnx`, and `M2_INT8_QDQ_640.onnx` (candidate).
 - **Thread counts:** `1`, `2`, `4`.
 - **Protocol:** Warmup runs followed by repeated measured runs; record mean, median, p95 latency, throughput (FPS), sampled RSS (MiB), CPU temperature / throttling (`vcgencmd measure_temp`, `vcgencmd get_throttled`), OS/ORT/OpenCV versions, accuracy verification, and physical camera loop latency separately.
 - **Resolution lock:** Select the final edge resolution only after measuring actual ARM resource usage and accuracy tradeoffs.
 
-## 6. Blocked Hardware Integration Checklist
+## 6. Camera diagnostics and troubleshooting
+
+Start with a supported USB or V4L2 capture device. Record the device node with `v4l2-ctl --list-devices` and inspect advertised formats with `v4l2-ctl --list-formats-ext -d /dev/video0`. If unavailable, check the data cable, user permissions and competing camera processes. CSI camera support depends on the capture backend and device exposure in the running OS.
+
+For an authorized physical test, set `"camera": {"index": 0, "width": 1280, "height": 720}` in the deployment configuration. Optional `exposure` and `focus` fields use driver-specific units. Launch the dashboard and select **Capture Physical Camera Frame**. Verify actual resolution in the result, inspect driver warnings, and compare successive frames for exposure, focus and repeatability. On failure, the API reports camera unavailability or an inspection `ERROR`. Set `camera` back to `null` to disable capture. The older research `camera_diagnostics.py` has independent commands and outputs.
+
+If startup fails, verify the configured model path and digest, the quality JSON and database permissions. If replay is unavailable, confirm the validation directory contains supported image files. If the budget is reached, inspect storage status, back up or rotate the store explicitly and keep the original archive.
+
+## 7. Blocked hardware integration
 - [ ] Close-focus camera, rigid stand, and controlled diffuse illumination.
 - [ ] Representative bare PCB defect and defect-free samples + physical scale calibration.
 - [ ] Camera acquisition diagnostics (`camera_diagnostics.py`) and exposure/focus calibration.
 - [ ] Physical ROI verification and quality-gate recalibration on real camera frames (replace `synthetic_provisional` advisory thresholds).
 - [ ] Physically independent holdout evaluation, board-level false acceptance/rejection, and repeatability testing.
+
+[Physical calibration and evaluation checklist](../HARDWARE_VALIDATION_CHECKLIST.md)

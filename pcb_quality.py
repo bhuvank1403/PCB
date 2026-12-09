@@ -97,6 +97,19 @@ class QualityRuleThresholds:
     min_gray_std: float | None = None
     max_noise_proxy: float | None = None
 
+    def __post_init__(self) -> None:
+        for name, value in self.to_dict().items():
+            if value is None:
+                continue
+            ceiling = 100 if name.startswith("max_pct_") else (
+                255 if name not in {"min_laplacian_var", "min_tenengrad"} else math.inf
+            )
+            if type(value) not in (int, float) or not 0 <= value <= ceiling or not math.isfinite(value):
+                raise ValueError(f"Invalid quality threshold: {name}")
+        if (self.min_gray_mean is not None and self.max_gray_mean is not None
+                and self.min_gray_mean > self.max_gray_mean):
+            raise ValueError("Minimum grayscale mean exceeds maximum grayscale mean.")
+
     def to_dict(self) -> dict[str, float | None]:
         return asdict(self)
 
@@ -111,6 +124,16 @@ class QualityGateConfig:
     thresholds: QualityRuleThresholds
     provenance: dict[str, Any]
 
+    def __post_init__(self) -> None:
+        if self.mode not in ("disabled", "advisory", "enforce"):
+            raise ValueError(f"Unsupported quality gate mode: {self.mode}")
+        if not isinstance(self.thresholds, QualityRuleThresholds) or not isinstance(self.provenance, dict):
+            raise ValueError("Invalid quality thresholds or provenance.")
+        if not all(isinstance(v, str) and v.strip() for v in (self.status, self.version)):
+            raise ValueError("Quality calibration status and version must be nonempty strings.")
+        if self.mode == "enforce" and all(v is None for v in self.thresholds.to_dict().values()):
+            raise ValueError("Enforce mode requires quality thresholds.")
+
     @classmethod
     def disabled(cls) -> "QualityGateConfig":
         return cls(
@@ -124,15 +147,17 @@ class QualityGateConfig:
     @classmethod
     def from_json(cls, path: Path | str) -> "QualityGateConfig":
         data = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("Quality configuration must be an object.")
         thresh_data = data.get("thresholds", {})
-        allowed_fields = {f for f in QualityRuleThresholds.__dataclass_fields__}
-        filtered = {k: v for k, v in thresh_data.items() if k in allowed_fields}
+        if not isinstance(thresh_data, dict) or thresh_data.keys() - QualityRuleThresholds.__dataclass_fields__.keys():
+            raise ValueError("Unknown or malformed quality thresholds.")
         return cls(
-            mode=str(data.get("mode", "advisory")),
-            status=str(data.get("status", "synthetic_provisional")),
-            version=str(data.get("version", "1.0")),
-            thresholds=QualityRuleThresholds(**filtered),
-            provenance=dict(data.get("provenance", {})),
+            mode=data.get("mode", "advisory"),
+            status=data.get("status", "synthetic_provisional"),
+            version=data.get("version", "1.0"),
+            thresholds=QualityRuleThresholds(**thresh_data),
+            provenance=data.get("provenance", {}),
         )
 
 
@@ -183,7 +208,7 @@ def assess_image_quality(
         config = QualityGateConfig.disabled()
 
     metrics, quality_ms = compute_quality_metrics(image)
-    reasons = evaluate_quality_rules(metrics, config.thresholds)
+    reasons = [] if config.mode == "disabled" else evaluate_quality_rules(metrics, config.thresholds)
 
     if config.mode == "disabled":
         gate_status = "DISABLED"

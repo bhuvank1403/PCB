@@ -51,3 +51,18 @@
 
 ## Blockers (Hardware Phase)
 - Physical camera, rigid stand, controlled diffuse illumination, bare PCB defect/defect-free samples, and Raspberry Pi 4B 4GB hardware are not available. All physical calibration and ARM benchmarks remain pending until hardware is acquired.
+
+## Final software hardening checklist
+
+- [x] Inspect the clean `97505b5` baseline and pass all eight original tests before editing.
+- [x] Reproduce historical replay conditions and record the fresh baseline separately.
+- [x] Correct inverse letterbox geometry and rerun reference and ground-truth verification.
+- [x] Harden HTTP admission, upload/replay validation, browser rendering and storage.
+- [x] Validate quality configurations and keep provisional calibration advisory.
+- [x] Verify the dashboard with a temporary SQLite store and headless Edge.
+- [x] Reproduce 50-image replay and check detection agreement.
+- [x] Package portable configuration, integrity verification and mocked camera support.
+- [x] Document results and exact commands.
+- [ ] Validate Pi ARM64 runtime, physical camera, controlled illumination and labeled physical boards.
+
+The earlier ROI diagnosis above records the historical investigation. The effective per-axis resize gain explains the discrepancy against the installed reference, and the hardening verification uses the required 0.99 threshold. [Final report](../FINAL_SOFTWARE_HARDENING_REPORT.md)

@@ -19,6 +19,7 @@ from pcb_roi import ROISpec, ResolvedROI, extract_roi, restore_roi_detections
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_MODEL_PATH = BASE_DIR / "onnx_export_results" / "M2_FP32_800.onnx"
+DEFAULT_QUALITY_PATH = BASE_DIR / "quality_gate_results" / "quality_gate_config.json"
 
 STATE_ERROR = "ERROR"
 STATE_REACQUIRE = "REACQUIRE_REQUIRED"
@@ -217,6 +218,13 @@ class PCBInspectionService:
         allow_roi_clip: bool = False,
     ) -> None:
         env_model = os.environ.get("PCB_MODEL_PATH")
+        if type(threads) is not int or threads < 1:
+            raise ValueError("CPU threads must be a positive integer.")
+        if not 0 <= review_threshold < high_threshold <= 1 or not 0 < iou_threshold <= 1:
+            raise ValueError("Invalid confidence or IoU thresholds.")
+        if type(max_det) is not int or max_det <= 0:
+            raise ValueError("Maximum detections must be a positive integer.")
+        self.threads = threads
         chosen_model = Path(model_path or env_model or DEFAULT_MODEL_PATH)
         if not chosen_model.exists():
             raise FileNotFoundError(
@@ -229,7 +237,7 @@ class PCBInspectionService:
         self.model_hash = compute_sha256(chosen_model)
         self.review_threshold = float(review_threshold)
         self.high_threshold = float(high_threshold)
-        self.quality_config = quality_config or QualityGateConfig.disabled()
+        self.quality_config = quality_config or QualityGateConfig.from_json(DEFAULT_QUALITY_PATH)
         self.default_roi_spec = roi_spec
         self.allow_roi_clip = allow_roi_clip
 

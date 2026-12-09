@@ -27,12 +27,19 @@ class ROISpec:
     def from_dict(cls, data: dict[str, Any] | None) -> "ROISpec | None":
         if data is None:
             return None
+        if not isinstance(data, dict) or data.keys() - {"x", "y", "width", "height", "normalized"}:
+            raise ValueError("ROI must contain x, y, width and height.")
+        values = [data[key] for key in ("x", "y", "width", "height")]
+        normalized = data.get("normalized", False)
+        if type(normalized) is not bool or not all(type(v) in (int, float) and math.isfinite(v) for v in values):
+            raise ValueError("ROI coordinates must be finite numbers and normalized must be boolean.")
+        x, y, width, height = values
+        if min(x, y) < 0 or min(width, height) <= 0:
+            raise ValueError("ROI origin must be nonnegative and dimensions positive.")
+        if normalized and (x + width > 1 or y + height > 1):
+            raise ValueError("Normalized ROI must fit within the image.")
         return cls(
-            x=float(data["x"]),
-            y=float(data["y"]),
-            width=float(data["width"]),
-            height=float(data["height"]),
-            normalized=bool(data.get("normalized", False)),
+            x=x, y=y, width=width, height=height, normalized=normalized,
         )
 
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=Local PCB inspection dashboard
+After=local-fs.target
+
+[Service]
+Type=simple
+User=pcb
+WorkingDirectory=/opt/pcb
+ExecStart=/bin/sh /opt/pcb/deployment/launch.sh
+Restart=on-failure
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

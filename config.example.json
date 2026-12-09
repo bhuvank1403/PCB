@@ -1,15 +1,13 @@
 {
-  "model_path": "onnx_export_results/M2_FP32_800.onnx",
+  "model": "onnx_export_results/M2_FP32_800.onnx",
+  "sha256": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
   "threads": 4,
-  "review_threshold": 0.25,
-  "high_threshold": 0.55,
-  "iou_threshold": 0.70,
-  "max_det": 300,
-  "quality_config_path": "quality_gate_results/quality_gate_config.json",
-  "dashboard": {
-    "host": "127.0.0.1",
-    "port": 8000,
-    "db_path": "runtime_data/pcb_inspections.sqlite3"
-  },
+  "quality_config": "quality_gate_results/quality_gate_config.json",
+  "quality_mode": "advisory",
+  "database": "runtime_data/pcb_inspections.sqlite3",
+  "replay_dir": "pcb_group_disjoint_yolo/images/val",
+  "storage_max_bytes": 1073741824,
+  "camera": null,
+  "port": 8000,
   "roi": null
 }

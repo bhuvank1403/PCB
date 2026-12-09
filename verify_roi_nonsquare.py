@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import tempfile
@@ -193,6 +194,7 @@ def test_ultralytics_nonsquare_agreement(engine: PCBInferenceEngine) -> list[dic
 
             min_iou = 1.0
             max_score_err = 0.0
+            max_box_diff = 0.0
             matched = 0
             used = set()
             for row in onnx_det:
@@ -208,10 +210,8 @@ def test_ultralytics_nonsquare_agreement(engine: PCBInferenceEngine) -> list[dic
                 box_diff = float(np.max(np.abs(row[:4] - pt_det[pt_idx, :4])))
                 min_iou = min(min_iou, best_iou)
                 max_score_err = max(max_score_err, score_err)
-                # Note: pcb_inference_engine.py uses integer pad (round(dh - 0.1)), whereas
-                # Ultralytics scale_boxes uses float pad (dh), causing a sub-pixel (<0.25 px)
-                # offset on odd non-square dimensions (e.g., 639x479 -> dh=100.1565 vs 100).
-                assert best_iou >= 0.985, f"{case_name}: IoU {best_iou} < 0.985"
+                max_box_diff = max(max_box_diff, box_diff)
+                assert best_iou >= 0.99, f"{case_name}: IoU {best_iou} < 0.99"
                 assert box_diff <= 0.5, f"{case_name}: box_diff {box_diff} > 0.5 px"
                 assert score_err <= 0.001, f"{case_name}: score_err {score_err} > 0.001"
                 matched += 1
@@ -228,6 +228,7 @@ def test_ultralytics_nonsquare_agreement(engine: PCBInferenceEngine) -> list[dic
                     "detections": matched,
                     "min_iou": min_iou,
                     "max_score_err": max_score_err,
+                    "max_box_diff_px": max_box_diff,
                     "passed": True,
                 }
             )
@@ -235,7 +236,9 @@ def test_ultralytics_nonsquare_agreement(engine: PCBInferenceEngine) -> list[dic
 
 
 def main() -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUT_DIR / "hardening_roi_report.json")
+    output = parser.parse_args().output
     unit_notes = test_roi_geometry_unit()
     engine = PCBInferenceEngine(ONNX_MODEL, threads=4, confidence=0.25, iou_threshold=0.70, max_det=300)
     canvas_res = test_canvas_roi_exact_equivalence(engine)
@@ -246,7 +249,8 @@ def main() -> None:
         "canvas_roi_equivalence": canvas_res,
         "ultralytics_nonsquare_agreement": ultra_res,
     }
-    (OUT_DIR / "roi_verification_report.json").write_text(
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
         json.dumps(report, indent=2), encoding="utf-8"
     )
     print(json.dumps(report, indent=2))

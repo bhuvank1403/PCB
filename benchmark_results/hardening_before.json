@@ -1,0 +1,34 @@
+{
+  "source_mode": "dataset_replay_simulation",
+  "manifest_count": 50,
+  "warmup_runs": 5,
+  "render_annotated": true,
+  "sqlite_logging": true,
+  "model_id": "M2_FP32_800.onnx",
+  "model_hash": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
+  "resolution": 800,
+  "state_counts": {
+    "DEFECT_FLAGGED": 50
+  },
+  "engine_inference_ms": {
+    "mean": 61.832399999998415,
+    "median": 61.27675000004729,
+    "p95": 71.62799000000176,
+    "estimated_engine_fps": 16.172750855538936
+  },
+  "quality_ms": {
+    "mean": 18.849257999982,
+    "p95": 24.73847999998497
+  },
+  "application_e2e_ms": {
+    "mean": 118.95470999999816,
+    "median": 110.055750000015,
+    "p95": 158.62943500001154,
+    "measured_app_fps": 8.40195038171059
+  },
+  "sampled_rss_mb": {
+    "min": 264.34765625,
+    "mean": 267.39203125,
+    "max": 269.06640625
+  }
+}
