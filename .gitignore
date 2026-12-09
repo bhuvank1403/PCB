@@ -76,3 +76,7 @@ camera_diagnostic_results/
 *.db
 *.sqlite
 *.sqlite3
+runtime_data/
+.ultralytics_tmp/
+Ultralytics/
+image_quality_robustness_results/checkpoints/

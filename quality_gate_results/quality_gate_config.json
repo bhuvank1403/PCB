@@ -1,0 +1,77 @@
+{
+  "mode": "advisory",
+  "status": "synthetic_provisional",
+  "version": "1.0",
+  "thresholds": {
+    "min_laplacian_var": null,
+    "min_tenengrad": 3548.879102783203,
+    "min_gray_mean": 47.3370228515625,
+    "max_gray_mean": null,
+    "max_pct_dark": 85.5331005859375,
+    "max_pct_bright": null,
+    "min_dynamic_range_p95_p5": null,
+    "min_gray_std": 62.79545426638531,
+    "max_noise_proxy": 0.0
+  },
+  "provenance": {
+    "source_experiment": "image_quality_robustness_results/robustness_per_image.csv",
+    "model": "onnx_export_results/M2_FP32_800.onnx",
+    "threshold_evaluated": 0.25,
+    "unreliable_definition": "add_fn >= 1 compared to paired clean image at conf > 0.25",
+    "groups": [
+      "44000",
+      "50600",
+      "77000"
+    ],
+    "note": "Provisional thresholds fitted on synthetic DeepPCB degradations; keep advisory until recalibrated on physical camera.",
+    "oof_summary": [
+      {
+        "policy": "no_gate",
+        "coverage": 1.0,
+        "rejection_fraction": 0.0,
+        "clean_acceptance": 1.0,
+        "bad_detection_recall": 0.0,
+        "accepted_recall": 0.7167242040659763,
+        "accepted_fn": 7385,
+        "accepted_critical_fn": 2517,
+        "rejected_fn": 0
+      },
+      {
+        "policy": "sharpness_only",
+        "coverage": 0.5895454545454546,
+        "rejection_fraction": 0.41045454545454546,
+        "clean_acceptance": 0.81,
+        "bad_detection_recall": 0.448,
+        "accepted_recall": 0.7270863482875061,
+        "accepted_fn": 4526,
+        "accepted_critical_fn": 1491,
+        "rejected_fn": 2859
+      },
+      {
+        "policy": "multi_rule",
+        "coverage": 0.44886363636363635,
+        "rejection_fraction": 0.5511363636363636,
+        "clean_acceptance": 0.81,
+        "bad_detection_recall": 0.6828571428571428,
+        "accepted_recall": 0.7848173053552621,
+        "accepted_fn": 2656,
+        "accepted_critical_fn": 982,
+        "rejected_fn": 4729
+      }
+    ],
+    "full_fit_metrics": {
+      "n_total": 4400,
+      "coverage": 0.6029545454545454,
+      "rejection_fraction": 0.39704545454545453,
+      "clean_acceptance": 0.97,
+      "clean_rejection": 0.03,
+      "bad_detection_recall": 0.5588571428571428,
+      "accepted_recall": 0.7817132932200236,
+      "accepted_fn": 3519,
+      "accepted_critical_fn": 1274,
+      "rejected_fn": 3866,
+      "rejected_critical_fn": 1243,
+      "overall_fn_including_abstentions": 7385
+    }
+  }
+}

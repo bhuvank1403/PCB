@@ -1,0 +1,55 @@
+# Experimental Results & Verification Summary
+
+## 1. Image Quality Degradation & Detection Robustness (`evaluate_image_quality_robustness.py`)
+- **Model:** `onnx_export_results/M2_FP32_800.onnx` (`abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759`), CPU 4 threads, NMS IoU `0.70`, `max_det=300`, seed `42`.
+- **Dataset:** 200 group-disjoint validation images (`1,185` annotations across 6 classes: `open` 224, `short` 176, `mousebite` 222, `spur` 179, `copper` 169, `pin-hole` 215).
+- **Scale:** 22 conditions × 200 images = 4,400 measured inferences (200 unique source images, 44 threshold evaluations).
+- **Mandatory Reproducibility Gate (Clean Baseline):**
+  - `conf > 0.25`: `TP=1092, FP=358, FN=93` (`Precision=75.31%, Recall=92.15%, F1=0.8288, F2=0.8821`, `OpenR=89.29%, ShortR=90.34%`). Exact match.
+  - `conf > 0.55`: `TP=1039, FP=179, FN=146` (`Precision=85.30%, Recall=87.68%, F1=0.8648, F2=0.8719`, `OpenR=84.82%, ShortR=82.39%`). Exact match.
+
+### Worst Degradations by F2 Drop (`conf > 0.25`)
+| Condition | Severity | F2 | F2 Drop (pp) | Open Recall | Short Recall | +FP | +FN | Zero-Det Images |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `gaussian_noise` | severe (σ=30) | 5.1% | 83.11 | 10.7% | 13.1% | -344 | +1043 | 150 |
+| `gaussian_blur` | severe (σ=4) | 8.8% | 79.36 | 0.9% | 4.5% | -155 | +1003 | 39 |
+| `motion_blur` | severe (k=21) | 11.4% | 76.82 | 13.4% | 19.9% | +95 | +971 | 14 |
+| `gaussian_blur` | moderate (σ=2) | 41.1% | 47.08 | 44.2% | 48.3% | +113 | +625 | 1 |
+| `gaussian_noise` | moderate (σ=15) | 43.2% | 44.97 | 62.5% | 61.9% | -238 | +632 | 12 |
+| `motion_blur` | moderate (k=11) | 63.3% | 24.93 | 57.1% | 58.0% | -39 | +359 | 0 |
+| `low_contrast` | severe (0.25) | 81.1% | 7.07 | 85.7% | 60.8% | -199 | +143 | 1 |
+
+- **Outputs:** `image_quality_robustness_results/robustness_summary.csv` (44 rows), `robustness_per_class.csv` (264 rows), `robustness_per_image.csv` (8,800 rows), `experiment_metadata.json`, and 14 charts (`curve_*_conf_*.png`, `heatmap_f2_drop_conf_*.png`).
+- **Limitations:** Synthetic degradations in memory (not measured camera optics/motion); horizontal-only motion blur; DeepPCB contains 0 defect-free validation images.
+
+## 2. Provisional Quality-Gate Calibration (`calibrate_quality_gate.py`)
+- **Label:** `unreliable_fn` defined as `add_fn >= 1` relative to paired clean image at `conf > 0.25`.
+- **Evaluation:** Leave-one-group-out (LOGO) across groups `44000`, `50600`, `77000` (all variants of a source image kept in the same fold).
+- **Out-of-Fold Comparison:**
+  - `no_gate`: Coverage `100.0%`, Clean Acceptance `100.0%`, Unreliable Recall `0.0%`, Accepted Recall `71.7%`, Accepted Critical FN `2,517`.
+  - `sharpness_only`: Coverage `59.0%`, Clean Acceptance `81.0%`, Unreliable Recall `44.8%`, Accepted Recall `72.7%`, Accepted Critical FN `1,491`.
+  - `multi_rule`: Coverage `44.9%`, Clean Acceptance `81.0%`, Unreliable Recall `68.3%`, Accepted Recall `78.5%`, Accepted Critical FN `982`.
+- **Finding & Decision:** `multi_rule` substantially outperforms `sharpness_only` (especially on `gaussian_noise`, which raises Laplacian/Tenengrad sharpness). However, baseline sharpness/contrast shifts across the 3 DeepPCB groups reduce OOF clean acceptance to `81.0%`. Therefore, `quality_gate_results/quality_gate_config.json` is kept in **`advisory`** mode (`status: "synthetic_provisional"`), requiring recalibration on physical camera captures before enabling automatic `enforce` rejection.
+- **Outputs:** `quality_gate_results/logo_fold_comparison.csv`, `policy_comparison_oof.csv`, `provisional_per_image_decisions.csv`, `risk_coverage_curve.png`, `quality_gate_config.json`.
+
+## 3. ROI & Non-Square Input Verification (`verify_roi_nonsquare.py`)
+- **Canvas ROI Equivalence:** 3 synthetic canvases (`landscape_odd` 1023×751, `portrait_odd` 721×983, `square_padded` 800×800) with pasted DeepPCB images achieved `0.0 px` max box difference and `0.0` max score difference after coordinate restoration.
+- **Ultralytics Non-Square Agreement (`rect=False, imgsz=800, conf=0.25, iou=0.70`):**
+  - `portrait_480x640`: 3 detections, min IoU `0.999996`, max score err `4.77e-7`.
+  - `landscape_640x480`: 8 detections, min IoU `1.000000`, max score err `1.61e-6`.
+  - `odd_639x479`: 10 detections, min IoU `0.987443`, max score err `3.43e-6` (sub-pixel `<0.25 px` difference due to integer `round(dh - 0.1)` in `pcb_inference_engine.py` vs float `dh` in Ultralytics `scale_boxes`).
+  - `odd_511x613`: 9 detections, min IoU `0.994492`, max score err `2.50e-6`.
+- **Output:** `roi_verification_results/roi_verification_report.json`.
+
+## 4. Measured Replay Benchmark (`pcb_batch_replay.py`)
+- **Setup:** 50 validation images (`seed=42`, 5 warmup runs), `M2_FP32_800.onnx`, CPU 4 threads, `advisory` quality gate, annotation rendering + SQLite logging enabled (`benchmark_results/replay_benchmark.json`).
+- **Results (Laptop x86_64):**
+  - Engine inference: mean `43.16 ms`, median `42.75 ms`, p95 `47.77 ms` (`23.17 FPS` estimated engine throughput).
+  - Quality metrics: mean `10.93 ms`, p95 `11.92 ms`.
+  - End-to-end application: mean `76.33 ms`, median `75.87 ms`, p95 `82.82 ms` (`13.09 FPS` measured application throughput).
+  - Sampled RSS: `263.83–268.57 MiB` (mean `267.34 MiB`).
+
+## 5. Preserved Negative & Tradeoff Research Results
+- **ECC Alignment:** Improved correlation on test pairs but reduced detection AP95 (`80.55% -> 72.84%`) and added `214.65 ms` latency; excluded from default pipeline.
+- **Rotation-Aware Training (M3):** Improved severe geometric robustness (`56.31% -> 58.56%`) at the cost of clean AP95 (`74.49% -> 66.04%`); preserved as experimental alternative, M2 remains primary.
+- **INT8 QDQ Quantization:** Achieved ~69–70% file size reduction but increased laptop CPU latency (`+76.77%` to `+80.19%`) and RSS; preserved for future ARM evaluation only.

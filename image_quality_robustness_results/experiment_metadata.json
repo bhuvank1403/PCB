@@ -1,0 +1,39 @@
+{
+  "model_path": "onnx_export_results\\M2_FP32_800.onnx",
+  "model_sha256": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
+  "seed": 42,
+  "cpu_threads": 4,
+  "inference_confidence": 0.25,
+  "nms_iou": 0.7,
+  "max_det": 300,
+  "eval_thresholds": [
+    0.25,
+    0.55
+  ],
+  "dataset_images": 200,
+  "dataset_annotations": 1185,
+  "conditions_count": 22,
+  "measured_inferences": 4400,
+  "versions": {
+    "python": "3.12.10",
+    "cv2": "5.0.0",
+    "numpy": "2.5.4",
+    "onnxruntime": "1.32.0"
+  },
+  "generated_plots": [
+    "curve_precision_conf_025.png",
+    "curve_recall_conf_025.png",
+    "curve_f1_conf_025.png",
+    "curve_f2_conf_025.png",
+    "curve_open_recall_conf_025.png",
+    "curve_short_recall_conf_025.png",
+    "heatmap_f2_drop_conf_025.png",
+    "curve_precision_conf_055.png",
+    "curve_recall_conf_055.png",
+    "curve_f1_conf_055.png",
+    "curve_f2_conf_055.png",
+    "curve_open_recall_conf_055.png",
+    "curve_short_recall_conf_055.png",
+    "heatmap_f2_drop_conf_055.png"
+  ]
+}
