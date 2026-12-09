@@ -1,0 +1,34 @@
+{
+  "R1": {
+    "epoch_index": 99,
+    "epochs_completed": 100,
+    "sha256": "fd74c6def6e058f342ffef9a959a1917a4282f24ee0ccc8f550940107d4f07ee",
+    "head_class_count": 5,
+    "class_names": {
+      "0": "open_circuit",
+      "1": "short_circuit",
+      "2": "spur",
+      "3": "spurious_copper",
+      "4": "missing_pad"
+    },
+    "optimizer_state_preserved": true,
+    "ema_update_count": 331,
+    "train_diagnostics_path": "C:\\PCB\\datasets_real_world\\defectdet\\training_100\\runs\\R1\\results.csv"
+  },
+  "R2": {
+    "epoch_index": 99,
+    "epochs_completed": 100,
+    "sha256": "7d13c84ad7fe8ca926eb93e328ee8be22b1dcc9561ea16187d9d99c76eadcffd",
+    "head_class_count": 5,
+    "class_names": {
+      "0": "open_circuit",
+      "1": "short_circuit",
+      "2": "spur",
+      "3": "spurious_copper",
+      "4": "missing_pad"
+    },
+    "optimizer_state_preserved": true,
+    "ema_update_count": 331,
+    "train_diagnostics_path": "C:\\PCB\\datasets_real_world\\defectdet\\training_100\\runs\\R2\\results.csv"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "epochs": 100,
+  "seconds": 695.6915759000003,
+  "last_checkpoint": "C:\\PCB\\datasets_real_world\\defectdet\\training_100\\runs\\R2\\weights\\last.pt",
+  "last_sha256": "7d13c84ad7fe8ca926eb93e328ee8be22b1dcc9561ea16187d9d99c76eadcffd",
+  "results": "C:\\PCB\\datasets_real_world\\defectdet\\training_100\\runs\\R2\\results.csv",
+  "final_development_diagnostics": {
+    "metrics/precision(B)": 0.99762,
+    "metrics/recall(B)": 0.99553,
+    "metrics/mAP50(B)": 0.99499,
+    "metrics/mAP50-95(B)": 0.88191,
+    "val/box_loss": 0.49164,
+    "val/cls_loss": 0.34915,
+    "val/dfl_loss": 0.81307
+  }
+}

@@ -1,0 +1,23 @@
+a,b,prefix_a,prefix_b,reason,evidence
+100_1_BOTTOM_A.png,106_1_BOTTOM_B.png,100,106,prior_sift_registration_candidate,inliers=66; hull=0.143
+106_2_TOP_B.png,22_1_TOP_B.png,106,22,prior_sift_registration_candidate,inliers=55; hull=0.563
+100_1_TOP_A.png,106_2_TOP_B.png,100,106,prior_sift_registration_candidate,inliers=52; hull=0.149
+100_1_TOP_A.png,106_1_TOP_A.png,100,106,prior_sift_registration_candidate,inliers=51; hull=0.145
+48_1_TOP_A.png,94_2_TOP_A.png,48,94,prior_sift_registration_candidate,inliers=50; hull=0.395
+106_1_TOP_A.png,81_1_TOP_A.png,106,81,prior_sift_registration_candidate,inliers=46; hull=0.533
+100_2_TOP_A.png,81_1_TOP_A.png,100,81,prior_sift_registration_candidate,inliers=45; hull=0.685
+11_2_TOP_A.png,81_1_TOP_A.png,11,81,prior_sift_registration_candidate,inliers=40; hull=0.681
+30_1_TOP_A.png,48_1_TOP_A.png,30,48,prior_sift_registration_candidate,inliers=39; hull=0.551
+22_2_TOP_A.png,32_1_TOP_A.png,22,32,prior_sift_registration_candidate,inliers=37; hull=0.555
+47_2_TOP_A.png,48_1_TOP_A.png,47,48,prior_sift_registration_candidate,inliers=34; hull=0.622
+19_1_TOP_B.png,81_1_TOP_A.png,19,81,prior_sift_registration_candidate,inliers=32; hull=0.668
+100_2_TOP_A.png,47_2_TOP_A.png,100,47,prior_sift_registration_candidate,inliers=31; hull=0.626
+81_1_BOTTOM_A.png,94_1_BOTTOM_A.png,81,94,prior_sift_registration_candidate,inliers=28; hull=0.325
+22_1_BOTTOM_A.png,48_1_BOTTOM_A.png,22,48,prior_sift_registration_candidate,inliers=27; hull=0.144
+30_2_TOP_A.png,47_1_TOP_A.png,30,47,prior_sift_registration_candidate,inliers=26; hull=0.494
+30_2_BOTTOM_A.png,32_2_BOTTOM_A.png,30,32,prior_sift_registration_candidate,inliers=25; hull=0.146
+11_2_BOTTOM_A.png,32_2_BOTTOM_A.png,11,32,prior_sift_registration_candidate,inliers=23; hull=0.179
+19_2_BOTTOM_A.png,32_2_BOTTOM_A.png,19,32,prior_sift_registration_candidate,inliers=23; hull=0.235
+21_1_BOTTOM_A.png,47_1_BOTTOM_B.png,21,47,prior_sift_registration_candidate,inliers=22; hull=0.799
+11_2_BOTTOM_A.png,47_2_BOTTOM_A.png,11,47,prior_sift_registration_candidate,inliers=21; hull=0.361
+22_1_BOTTOM_A.png,30_1_BOTTOM_A.png,22,30,prior_sift_registration_candidate,inliers=20; hull=0.15

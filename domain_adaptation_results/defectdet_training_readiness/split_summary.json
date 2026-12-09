@@ -1,0 +1,36 @@
+{
+  "families": {
+    "family_11_19_21_22_30_32_47_48_81_94_100_106": 199,
+    "family_49": 10,
+    "family_17": 14
+  },
+  "holdout_families": [
+    "family_17",
+    "family_49"
+  ],
+  "near_candidates": 80,
+  "cross_split_candidates": 0,
+  "exact_pairs": 0,
+  "fully_contained_tile_boxes": 1068,
+  "tile_boxes_with_16px_context": 1054,
+  "distribution": {
+    "development": {
+      "images": 199,
+      "boxes": 957,
+      "open_circuit": 202,
+      "short_circuit": 200,
+      "spur": 193,
+      "spurious_copper": 192,
+      "missing_pad": 170
+    },
+    "holdout": {
+      "images": 24,
+      "boxes": 114,
+      "open_circuit": 24,
+      "short_circuit": 23,
+      "spur": 23,
+      "spurious_copper": 24,
+      "missing_pad": 20
+    }
+  }
+}

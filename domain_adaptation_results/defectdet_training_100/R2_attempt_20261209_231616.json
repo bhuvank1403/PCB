@@ -1,0 +1,12 @@
+{
+  "run": "R2",
+  "started_at": "2026-12-09 23:16:16 +0530",
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.177",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "resumed": false,
+  "results_directory": "C:\\PCB\\datasets_real_world\\defectdet\\training_100\\runs\\R2",
+  "memory_file": "R2_gpu_epochs_20261209_231616.csv",
+  "status": "completed",
+  "duration_s": 695.732365599999
+}

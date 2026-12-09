@@ -1,0 +1,550 @@
+{
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.177",
+  "hashes": {
+    "onnx_export_results\\M2_FP32_800.onnx": "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759",
+    "runs\\pcb_M2_group_baseline_img960\\weights\\best.pt": "495193c2bdcf93d1795668f0956d1f891ba8bea9226a25f4a6a530bac01f3a63"
+  },
+  "whole_frames": 28,
+  "tiled_frames": 4,
+  "scores": {
+    "E1": {
+      "onnx": {
+        "tp": 0,
+        "fp": 38,
+        "fn": 114,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "f2": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "images": 28,
+        "false_alarms_per_image": 1.3571428571428572,
+        "verified_negative_images": 0,
+        "negative_false_alarms_per_image": null,
+        "negative_images_flagged": 0,
+        "identified_negative_boards": 0,
+        "negative_boards_flagged": null,
+        "false_alarm_board_rate": null,
+        "per_class": {
+          "0": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 29,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 29,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "1": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 28,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 28,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "3": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 29,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 29,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "4": {
+            "tp": 0,
+            "fp": 30,
+            "fn": 28,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 28,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          }
+        }
+      },
+      "pytorch": {
+        "tp": 0,
+        "fp": 38,
+        "fn": 114,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "f2": 0.0,
+        "map50": 0.0,
+        "map50_95": 0.0,
+        "images": 28,
+        "false_alarms_per_image": 1.3571428571428572,
+        "verified_negative_images": 0,
+        "negative_false_alarms_per_image": null,
+        "negative_images_flagged": 0,
+        "identified_negative_boards": 0,
+        "negative_boards_flagged": null,
+        "false_alarm_board_rate": null,
+        "per_class": {
+          "0": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 29,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 29,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "1": {
+            "tp": 0,
+            "fp": 8,
+            "fn": 28,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 28,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "3": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 29,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 29,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "4": {
+            "tp": 0,
+            "fp": 30,
+            "fn": 28,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 28,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          }
+        }
+      }
+    },
+    "E5": {
+      "onnx": {
+        "tp": 2,
+        "fp": 11,
+        "fn": 15,
+        "precision": 0.15384615384615385,
+        "recall": 0.11764705882352941,
+        "f1": 0.13333333333333333,
+        "f2": 0.12345679012345678,
+        "map50": 0.02050980169650203,
+        "map50_95": 0.01260768627005967,
+        "images": 4,
+        "false_alarms_per_image": 2.75,
+        "verified_negative_images": 0,
+        "negative_false_alarms_per_image": null,
+        "negative_images_flagged": 0,
+        "identified_negative_boards": 0,
+        "negative_boards_flagged": null,
+        "false_alarm_board_rate": null,
+        "per_class": {
+          "0": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 4,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "1": {
+            "tp": 2,
+            "fp": 8,
+            "fn": 3,
+            "precision": 0.2,
+            "recall": 0.4,
+            "f1": 0.26666666666666666,
+            "f2": 0.3333333333333333,
+            "support": 5,
+            "ap50": 0.08203920678600812,
+            "ap50_95": 0.05043074508023868
+          },
+          "3": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 4,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "4": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 4,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          }
+        }
+      },
+      "pytorch": {
+        "tp": 2,
+        "fp": 11,
+        "fn": 15,
+        "precision": 0.15384615384615385,
+        "recall": 0.11764705882352941,
+        "f1": 0.13333333333333333,
+        "f2": 0.12345679012345678,
+        "map50": 0.02050980169650203,
+        "map50_95": 0.01260768627005967,
+        "images": 4,
+        "false_alarms_per_image": 2.75,
+        "verified_negative_images": 0,
+        "negative_false_alarms_per_image": null,
+        "negative_images_flagged": 0,
+        "identified_negative_boards": 0,
+        "negative_boards_flagged": null,
+        "false_alarm_board_rate": null,
+        "per_class": {
+          "0": {
+            "tp": 0,
+            "fp": 3,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 4,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "1": {
+            "tp": 2,
+            "fp": 8,
+            "fn": 3,
+            "precision": 0.2,
+            "recall": 0.4,
+            "f1": 0.26666666666666666,
+            "f2": 0.3333333333333333,
+            "support": 5,
+            "ap50": 0.08203920678600812,
+            "ap50_95": 0.05043074508023868
+          },
+          "3": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 4,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          },
+          "4": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "f2": 0.0,
+            "support": 4,
+            "ap50": 0.0,
+            "ap50_95": 0.0
+          }
+        }
+      }
+    }
+  },
+  "baseline_replay": {
+    "E1/img18.png": {
+      "onnx": 89,
+      "pytorch": 89,
+      "matched": 89,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img100.png": {
+      "onnx": 184,
+      "pytorch": 184,
+      "matched": 184,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img22.png": {
+      "onnx": 177,
+      "pytorch": 177,
+      "matched": 177,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img62.png": {
+      "onnx": 150,
+      "pytorch": 150,
+      "matched": 150,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img23.png": {
+      "onnx": 49,
+      "pytorch": 49,
+      "matched": 49,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img78.png": {
+      "onnx": 70,
+      "pytorch": 70,
+      "matched": 70,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img59.png": {
+      "onnx": 34,
+      "pytorch": 34,
+      "matched": 34,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img15.png": {
+      "onnx": 109,
+      "pytorch": 109,
+      "matched": 109,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img16.png": {
+      "onnx": 158,
+      "pytorch": 158,
+      "matched": 158,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img158.png": {
+      "onnx": 81,
+      "pytorch": 81,
+      "matched": 81,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img61.png": {
+      "onnx": 124,
+      "pytorch": 124,
+      "matched": 124,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img111.png": {
+      "onnx": 166,
+      "pytorch": 166,
+      "matched": 166,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img2.png": {
+      "onnx": 106,
+      "pytorch": 106,
+      "matched": 106,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img67.png": {
+      "onnx": 47,
+      "pytorch": 47,
+      "matched": 47,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img65.png": {
+      "onnx": 94,
+      "pytorch": 94,
+      "matched": 94,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img25.png": {
+      "onnx": 131,
+      "pytorch": 131,
+      "matched": 131,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img20.png": {
+      "onnx": 51,
+      "pytorch": 51,
+      "matched": 51,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img19.png": {
+      "onnx": 96,
+      "pytorch": 96,
+      "matched": 96,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img87.png": {
+      "onnx": 171,
+      "pytorch": 171,
+      "matched": 171,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img1.png": {
+      "onnx": 54,
+      "pytorch": 54,
+      "matched": 54,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img6.png": {
+      "onnx": 204,
+      "pytorch": 204,
+      "matched": 204,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img64.png": {
+      "onnx": 31,
+      "pytorch": 31,
+      "matched": 31,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img13.png": {
+      "onnx": 140,
+      "pytorch": 140,
+      "matched": 140,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img9.png": {
+      "onnx": 68,
+      "pytorch": 68,
+      "matched": 68,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img10.png": {
+      "onnx": 158,
+      "pytorch": 158,
+      "matched": 158,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img102.png": {
+      "onnx": 118,
+      "pytorch": 118,
+      "matched": 118,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img7.png": {
+      "onnx": 89,
+      "pytorch": 89,
+      "matched": 89,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E1/img53.png": {
+      "onnx": 172,
+      "pytorch": 172,
+      "matched": 172,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E5/img18.png": {
+      "onnx": 703,
+      "pytorch": 703,
+      "matched": 703,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E5/img173.png": {
+      "onnx": 619,
+      "pytorch": 619,
+      "matched": 619,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E5/img176.png": {
+      "onnx": 363,
+      "pytorch": 363,
+      "matched": 363,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    },
+    "E5/img205.png": {
+      "onnx": 486,
+      "pytorch": 486,
+      "matched": 486,
+      "min_iou": 1.0,
+      "max_score_delta": 0.0,
+      "max_coord_delta_px": 0.0
+    }
+  }
+}

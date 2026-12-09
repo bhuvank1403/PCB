@@ -1,0 +1,36 @@
+{
+  "pycocotools": "2.0.11",
+  "modes": [
+    [
+      "matched_strict",
+      false,
+      0.001,
+      10000
+    ],
+    [
+      "stock_max100",
+      false,
+      0.001,
+      100
+    ],
+    [
+      "stock_floor025",
+      false,
+      0.25,
+      100
+    ],
+    [
+      "crowd_matched_cap",
+      true,
+      0.001,
+      10000
+    ]
+  ],
+  "source_id_mapping": {
+    "0": 1,
+    "1": 2,
+    "3": 4,
+    "4": 5
+  },
+  "images": 223
+}

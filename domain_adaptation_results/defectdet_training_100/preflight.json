@@ -1,0 +1,33 @@
+{
+  "holdout_manifest_sha256": "d28a800f8c26f9647120112d381214b1870a3f6ea4bd75f6ebfad8e852bcd4f0",
+  "holdout_media_opened": false,
+  "connected_development_prefixes": [
+    11,
+    19,
+    21,
+    22,
+    30,
+    32,
+    47,
+    48,
+    81,
+    94,
+    100,
+    106
+  ],
+  "candidate_components": 1,
+  "development_images": 199,
+  "development_boxes": 957,
+  "holdout_images": 24,
+  "holdout_common_paths": 0,
+  "holdout_common_hashes": 0,
+  "training_train_list": "C:/PCB/datasets_real_world/defectdet/training_100/development_only/development.txt",
+  "training_diagnostic_list": "C:/PCB/datasets_real_world/defectdet/training_100/development_only/development.txt",
+  "dataset_yaml_sha256": "23c20ac75eb4b7bc8012ad2cefea5231d4518aaf0ca49aba8013613e067e5ddf",
+  "development_list_sha256": "dd91c0bc624db951ffe86a82fe039ac0747032671c895308da555a22a92aa511",
+  "checkpoint_sha256": {
+    "R1": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "R2": "495193c2bdcf93d1795668f0956d1f891ba8bea9226a25f4a6a530bac01f3a63"
+  },
+  "dataset_root": "C:/PCB/datasets_real_world/defectdet/training_100/development_only"
+}

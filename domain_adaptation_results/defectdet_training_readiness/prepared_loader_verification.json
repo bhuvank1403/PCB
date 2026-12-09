@@ -1,0 +1,24 @@
+{
+  "development": {
+    "decoded_images": 199,
+    "labels": 957,
+    "classes": {
+      "open_circuit": 202,
+      "short_circuit": 200,
+      "spur": 193,
+      "spurious_copper": 192,
+      "missing_pad": 170
+    }
+  },
+  "holdout": {
+    "decoded_images": 24,
+    "labels": 114,
+    "classes": {
+      "open_circuit": 24,
+      "short_circuit": 23,
+      "spur": 23,
+      "spurious_copper": 24,
+      "missing_pad": 20
+    }
+  }
+}
