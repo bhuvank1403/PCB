@@ -1,0 +1,1 @@
+**Provisional choice: 800 px.** Compared with 960, mean latency falls 32% while recall drops 1.36 percentage points and mAP50-95 drops 5.40 points. Keep 960 for localization-sensitive evaluations. At 640 short recall falls to 64.5%. Validate on independent designs and target hardware before deployment.
