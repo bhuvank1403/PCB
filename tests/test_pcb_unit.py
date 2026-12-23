@@ -85,6 +85,33 @@ class StorageAndHTTPTests(unittest.TestCase):
             self.assertEqual(self.request("/api/inspect", b"image")[0], 409)
         self.assertEqual(self.request("/api/camera", b"{}")[0], 503)
 
+    def test_camera_stream_api(self):
+        import time
+        self.assertEqual(self.request("/api/camera/start", b"{}")[0], 503)
+        self.context.camera_config = CameraConfig()
+        self.context.depth = 1
+        self.context.service.inspect_image = Mock(return_value=(
+            {"state":"NO_DEFECT_DETECTED", "timings_ms":{"total_ms":1}}, None))
+        def read():
+            time.sleep(.01)
+            return True, np.zeros((16,16,3),np.uint8)
+        with patch("pcb_camera.cv2.VideoCapture") as factory:
+            factory.return_value.read.side_effect = read
+            self.assertEqual(self.request("/api/camera/start", b"{}")[0], 200)
+            try:
+                self.assertEqual(self.request("/api/replay", b"{}")[0], 409)
+                deadline = time.monotonic() + 3
+                while time.monotonic() < deadline:
+                    data = json.loads(self.request("/api/camera/status")[1])
+                    if data["session"]["completed"]:
+                        break
+                    time.sleep(.01)
+            finally:
+                reply = json.loads(self.request("/api/camera/stop", b"{}")[1])
+            self.assertGreater(reply["completed"], 0)
+            self.assertEqual(reply["pending"], 0)
+            factory.return_value.release.assert_called_once()
+
     def test_no_live_model_switch(self):
         with self.context.operation:
             self.assertEqual(self.request("/api/model", b'{"profile":"R2"}')[0], 404)

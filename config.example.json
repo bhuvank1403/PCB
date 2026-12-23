@@ -10,5 +10,8 @@
   "camera": null,
   "port": 8000,
   "roi": null,
-  "profile": "M2"
+  "profile": "M2",
+  "retention": "both",
+  "png_compression": null,
+  "archive_depth": 0
 }

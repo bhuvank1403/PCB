@@ -37,6 +37,23 @@ def validate_bgr_image(image: np.ndarray) -> None:
         raise ValueError(f"Expected uint8 image, got dtype {image.dtype}.")
 
 
+def _histogram(gray):
+    # OpenCV histogram bins are float32. Keep each partial count exactly representable.
+    rows = max(1, 2**24 // gray.shape[1])
+    counts = np.zeros(256, dtype=np.int64)
+    for start in range(0, len(gray), rows):
+        bins = cv2.calcHist([gray[start:start+rows]], [0], None, [256], [0, 256])
+        counts += bins.ravel().astype(np.int64)
+    return counts
+
+
+def _quantile(cumulative, q):
+    index = (int(cumulative[-1]) - 1) * q
+    low = int(index)
+    a, b = np.searchsorted(cumulative, [low, min(low+1, cumulative[-1]-1)], side="right")
+    return float(a + (b-a)*(index-low))
+
+
 def compute_quality_metrics(image: np.ndarray) -> tuple[dict[str, float], float]:
     """Compute image quality metrics at native resolution and return (metrics, elapsed_ms)."""
     validate_bgr_image(image)
@@ -44,24 +61,27 @@ def compute_quality_metrics(image: np.ndarray) -> tuple[dict[str, float], float]
 
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-    lap = cv2.Laplacian(gray, cv2.CV_64F)
-    laplacian_var = float(lap.var())
+    lap = cv2.Laplacian(gray, cv2.CV_16S)
+    laplacian_var = float(cv2.meanStdDev(lap)[1][0, 0] ** 2)
+    del lap
 
     gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
     gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
-    tenengrad = float(np.mean(gx * gx + gy * gy))
+    gx *= gx
+    gy *= gy
+    gx += gy
+    tenengrad = float(gx.mean())
+    del gx, gy
 
-    gray_mean = float(np.mean(gray))
-    gray_std = float(np.std(gray))
+    mean, std = cv2.meanStdDev(gray)
+    gray_mean, gray_std = float(mean[0, 0]), float(std[0, 0])
+    cumulative = _histogram(gray).cumsum()
+    pct_dark = float(cumulative[10] / gray.size * 100)
+    pct_bright = float((gray.size - cumulative[244]) / gray.size * 100)
 
-    pct_dark = float(np.mean(gray <= 10) * 100.0)
-    pct_bright = float(np.mean(gray >= 245) * 100.0)
-
-    median_filtered = cv2.medianBlur(gray, 3)
-    residual = np.abs(gray.astype(np.float32) - median_filtered.astype(np.float32))
-    noise_proxy = float(np.median(residual))
-
-    p5, p95 = np.percentile(gray, [5.0, 95.0])
+    residual = cv2.absdiff(gray, cv2.medianBlur(gray, 3))
+    noise_proxy = _quantile(_histogram(residual).cumsum(), .5)
+    p5, p95 = (_quantile(cumulative, q) for q in (.05, .95))
     dynamic_range_p95_p5 = float(p95 - p5)
 
     metrics = {

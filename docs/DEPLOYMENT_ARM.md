@@ -106,3 +106,6 @@ PCB_THREADS=4 PCB_VALIDATION_DIR=datasets_real_world/defectdet/training_100/deve
 ~~~
 
 The first command preloads frames and persists metadata only. The second includes decoding and image storage. Native parity is a workstation-only check. No ARM performance has been measured.
+## Continuous inspection and reproducible measurements
+
+Use [HARDWARE_SETUP_GUIDE.md](../HARDWARE_SETUP_GUIDE.md) for USB and CSI installation, private configuration, optical scale measurement and health checks. The installer accepts PCB_CSI=1 to expose the OS Picamera2 package. Camera remains null by default. Set threads, archive_depth, retention and png_compression in the chosen JSON. Use deployment/stability.sh for pinned archival trials in new directories with disk-backed temporary files. This preserves historical laptop evidence. The older benchmark.sh measures preloaded metadata-only replay. Follow [PHYSICAL_VALIDATION_PROTOCOL.md](../PHYSICAL_VALIDATION_PROTOCOL.md) before accepting hardware results.

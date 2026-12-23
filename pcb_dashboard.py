@@ -23,7 +23,8 @@ from PIL import Image, UnidentifiedImageError
 from io import BytesIO
 
 from pcb_batch_replay import DEFAULT_VAL_DIR, build_deterministic_manifest
-from pcb_camera import CameraConfig, CameraUnavailable, inspect_camera
+from dataclasses import asdict
+from pcb_camera import ContinuousCamera, CameraConfig, CameraUnavailable, inspect_camera
 from pcb_inspection import DEFAULT_MODEL_PATH, PCBInspectionService
 from pcb_quality import QualityGateConfig
 from pcb_roi import ROISpec
@@ -61,6 +62,16 @@ def parse_upload(content_type: str, body: bytes) -> dict:
 
 
 class BoundedServer(ThreadingHTTPServer):
+    daemon_threads = False
+    context = None
+
+    def server_close(self):
+        super().server_close()
+        if self.context and self.context.stream:
+            self.context.stream.stop()
+            if self.context.stream.error:
+                logging.error("Camera session: %s", self.context.stream.error)
+
     def __init__(self, address, handler):
         self.slots = threading.BoundedSemaphore(8)
         super().__init__(address, handler)
@@ -232,6 +243,11 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     </section>
   </div>
   <button type="button" id="cameraBtn" hidden>Capture Physical Camera Frame</button>
+  <span id="streamControls" hidden>
+    <button type="button" id="streamStart">Start continuous</button>
+    <button type="button" id="streamStop" disabled>Stop and flush</button>
+  </span>
+  <div class="mono" id="streamInfo" role="status" style="white-space:pre-line"></div>
   <p id="operationStatus" role="status" aria-live="polite"></p>
 
   <section class="card" id="resultCard" style="display:none;">
@@ -506,6 +522,47 @@ byId('cameraBtn').addEventListener('click', () => operate('Capturing a physical 
 document.getElementById('prevPage').addEventListener('click', () => { histOffset = Math.max(0, histOffset - histLimit); loadHistory(); });
 document.getElementById('nextPage').addEventListener('click', () => { histOffset += histLimit; loadHistory(); });
 
+let lastCameraId = null;
+async function streamStatus() {
+  const info = byId('streamInfo');
+  try {
+    const d = await (await fetch('/api/camera/status')).json();
+    const s = d.session;
+    byId('streamControls').hidden = !d.config;
+    byId('streamStart').disabled = !!s?.running;
+    byId('streamStop').disabled = !s?.running;
+    const fields = ['Retention ' + d.retention + ' | Continuous archive depth ' + d.depth];
+    if (d.config) fields.push(Object.entries(d.config).filter(([k,v]) => v !== null).map(([k,v]) => k+' '+v).join(' | '));
+    const ms = n => Number.isFinite(n) ? n.toFixed(1)+' ms' : 'n/a';
+    if (s) {
+      fields.push([s.error || (s.running ? 'Running' : 'Stopped'), ...s.warnings].join(' | '),
+        'Capture '+s.capture_fps.toFixed(2)+' FPS | Archived '+s.completed_fps.toFixed(2)+' FPS | Dropped '+s.dropped,
+        'Storage '+s.storage_state+' | Pending '+s.pending+' | Completed '+s.completed+' | Failed '+s.failed,
+        'Capture '+ms(s.timings.capture_ms)+' | Inference '+ms(s.timings.inference_ms)+
+        ' | Render '+ms(s.timings.draw_ms)+' | Persistence '+ms(s.persistence_ms));
+    }
+    info.textContent = fields.join('\n');
+    if (s?.last_id && lastCameraId !== s.last_id) {
+      lastCameraId = s.last_id;
+      await loadInspection(lastCameraId);
+      await loadHistory();
+    }
+    if (d.config) setTimeout(streamStatus, 1500);
+  } catch (e) {
+    info.textContent = 'Camera status unavailable: '+e.message;
+    setTimeout(streamStatus, 3000);
+  }
+}
+for (const action of ['start','stop']) {
+  const button = byId(action === 'start' ? 'streamStart' : 'streamStop');
+  button.onclick = () => operate('Camera '+action, async () => {
+    const response = await fetch('/api/camera/'+action, {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    const data = await response.json();
+    if (!response.ok || data.error) throw Error(data.error || 'Camera request failed');
+    return action === 'start' ? 'Camera start requested' : 'Camera stopped and archive flushed';
+  });
+}
+streamStatus();
 loadHealth();
 loadHistory();
 </script>
@@ -529,6 +586,8 @@ class DashboardContext:
         self.replay_dir = replay_dir
         self.operation = threading.Lock()
         self.camera_config = camera_config
+        self.stream = None
+        self.depth = 0
         self.replay_manifest = (
             build_deterministic_manifest(replay_dir) if replay_dir.is_dir() else []
         )
@@ -595,6 +654,13 @@ def make_handler(ctx: DashboardContext):
 
             if path == "/":
                 self._send_bytes(200, "text/html; charset=utf-8", DASHBOARD_HTML.encode("utf-8"))
+                return
+
+            if path == "/api/camera/status":
+                stream = ctx.stream
+                self._send_json(200, dict(config=asdict(ctx.camera_config) if ctx.camera_config else None,
+                                          retention=ctx.store.retention, depth=ctx.depth,
+                                          session=stream.status() if stream else None))
                 return
 
             if path == "/api/health":
@@ -692,6 +758,7 @@ def make_handler(ctx: DashboardContext):
                 return
 
             handler = {"/api/inspect": self._handle_inspect, "/api/replay": self._handle_replay,
+                       "/api/camera/start": self._stream, "/api/camera/stop": self._stream,
                        "/api/camera": self._handle_camera}.get(path)
             if handler is None or not ctx.operation.acquire(blocking=False):
                 # Avoid Windows resetting the response on close with unread control data.
@@ -706,6 +773,11 @@ def make_handler(ctx: DashboardContext):
                     self._send_json(409, {"error": "An inspection or replay is already running."})
                 return
             try:
+                if ctx.stream and ctx.stream.worker.is_alive() and path != "/api/camera/stop":
+                    if content_length <= 4096:
+                        self._read_body(content_length)
+                    self._send_json(409, {"error": "Stop continuous inspection first."})
+                    return
                 handler(content_length)
             except TimeoutError:
                 self._send_json(408, {"error": "Request timed out."})
@@ -772,11 +844,24 @@ def make_handler(ctx: DashboardContext):
             inspection_id = ctx.store.save_inspection(result, original, annotated)
             storage_ms = (perf_counter() - start) * 1000
             stored = ctx.store.get_inspection(inspection_id)
+            stored["storage_state"] = "completed"
             timings = stored["timings_ms"]
             timings["storage_ms"] = storage_ms
             timings["application_ms"] = timings["total_ms"] + storage_ms
             timings["sampled_rss_mib"] = psutil.Process().memory_info().rss / (1024 ** 2)
             return stored
+
+        def _stream(self, content_length):
+            if content_length > 32 or self._read_body(content_length).strip() != b"{}":
+                raise ValueError("Expected empty JSON object")
+            if not ctx.camera_config:
+                raise CameraUnavailable("Physical camera is disabled.")
+            if urlparse(self.path).path.endswith("/start"):
+                ctx.stream = ContinuousCamera(ctx.service, ctx.camera_config, ctx.store, ctx.depth)
+                ctx.stream.start()
+            elif ctx.stream:
+                ctx.stream.stop()
+            self._send_json(200, ctx.stream.status() if ctx.stream else {})
 
         def _handle_camera(self, content_length: int) -> None:
             if ctx.camera_config is None:
@@ -857,7 +942,10 @@ def create_server(
     roi_spec: ROISpec | None = None,
     camera_config: CameraConfig | None = None,
     profile: str | None = None,
+    retention="both", compression=None, archive_depth=0,
 ) -> ThreadingHTTPServer:
+    if type(archive_depth) is not int or not 0 <= archive_depth <= 8:
+        raise ValueError("Invalid archive depth")
     if host not in {"localhost", "127.0.0.1"}:
         raise ValueError("The dashboard requires a loopback bind address.")
     service = PCBInspectionService(
@@ -866,9 +954,13 @@ def create_server(
         quality_config=quality_config,
         roi_spec=roi_spec,
     )
-    store = InspectionStore(db_path=db_path, max_bytes=storage_max_bytes)
+    store = InspectionStore(db_path=db_path, max_bytes=storage_max_bytes,
+                            retention=retention, compression=compression)
     ctx = DashboardContext(service=service, store=store, replay_dir=replay_dir, camera_config=camera_config)
-    return BoundedServer((host, port), make_handler(ctx))
+    ctx.depth = archive_depth
+    server = BoundedServer((host, port), make_handler(ctx))
+    server.context = ctx
+    return server
 
 
 def main() -> None:

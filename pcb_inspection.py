@@ -331,7 +331,7 @@ class PCBInspectionService:
         try:
             roi_start = perf_counter()
             roi_crop, resolved_roi = extract_roi(
-                image, roi_spec=active_roi_spec, allow_clip=self.allow_roi_clip
+                image, roi_spec=active_roi_spec, allow_clip=self.allow_roi_clip, copy=False
             )
             timings["roi_ms"] = (perf_counter() - roi_start) * 1000.0
         except Exception as exc:

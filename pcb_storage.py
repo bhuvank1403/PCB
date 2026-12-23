@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import io
 import json
@@ -35,7 +37,14 @@ class StorageFullError(OSError):
 class InspectionStore:
     """Thread-safe SQLite store for inspection records, detections, and local artifacts."""
 
-    def __init__(self, db_path: Path | str, artifacts_dir: Path | str | None = None, max_bytes: int | None = None) -> None:
+    def __init__(self, db_path: Path | str, artifacts_dir: Path | str | None = None, max_bytes: int | None = None,
+                 retention="both", compression=None) -> None:
+        if retention not in ("both", "original", "metadata"):
+            raise ValueError("Invalid retention policy")
+        if compression is not None and (type(compression) is not int or not 0 <= compression <= 9):
+            raise ValueError("Invalid PNG compression")
+        self.retention = retention
+        self.params = [] if compression is None else [cv2.IMWRITE_PNG_COMPRESSION, compression]
         if max_bytes is not None and (type(max_bytes) is not int or max_bytes <= 0):
             raise ValueError("Storage budget must be a positive integer.")
         self.max_bytes = max_bytes
@@ -160,24 +169,42 @@ class InspectionStore:
                     path.unlink(missing_ok=True)
                 raise
 
+    def _write_png(self, item):
+        path, image, created = item
+        ok, data = cv2.imencode(".png", image, self.params)
+        if not ok:
+            raise OSError("PNG encoding failed")
+        with path.open("xb") as output:
+            created.append(path)
+            if output.write(data) != data.nbytes:
+                raise OSError("Short PNG write")
+            output.flush()
+            os.fsync(output.fileno())
+        if os.name == "posix":
+            fd = os.open(path.parent, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+
     def _save(self, result, original_image, annotated_image, save_images, created):
         orig_rel: str | None = None
         ann_rel: str | None = None
 
-        if save_images:
+        if save_images and self.retention != "metadata":
             uid = uuid.uuid4().hex
+            jobs = []
             if original_image is not None:
-                orig_file = self.orig_dir / f"{uid}.png"
-                created.append(orig_file)
-                if not cv2.imwrite(str(orig_file), original_image):
-                    raise OSError("Could not write original artifact.")
-                orig_rel = orig_file.name
-            if annotated_image is not None:
-                ann_file = self.ann_dir / f"{uid}_ann.png"
-                created.append(ann_file)
-                if not cv2.imwrite(str(ann_file), annotated_image):
-                    raise OSError("Could not write annotated artifact.")
-                ann_rel = ann_file.name
+                orig_rel = uid + ".png"
+                jobs.append((self.orig_dir / orig_rel, original_image, created))
+            if annotated_image is not None and self.retention == "both":
+                ann_rel = uid + "_ann.png"
+                jobs.append((self.ann_dir / ann_rel, annotated_image, created))
+            if len(jobs) == 2:
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    list(pool.map(self._write_png, jobs))
+            elif jobs:
+                self._write_png(jobs[0])
         if created and self.max_bytes is not None and self.storage_status()["used_bytes"] > self.max_bytes:
             raise StorageFullError("Inspection artifacts exceed the storage budget.")
 
@@ -422,3 +449,74 @@ class InspectionStore:
                 ]
             )
         return buf.getvalue()
+
+class ArchiveWriter:
+    """Single producer transfers ownership of immutable frames. Zero depth is synchronous."""
+
+    def __init__(self, store, depth=0):
+        if type(depth) is not int or not 0 <= depth <= 8:
+            raise ValueError("Archive depth must be 0 through 8")
+        self.store = store
+        self.depth = depth
+        self.pool = ThreadPoolExecutor(max_workers=1) if depth else None
+        self.slots = threading.BoundedSemaphore(depth or 1)
+        self.lock = threading.Lock()
+        self.pending = self.completed = self.failed = self.peak = 0
+        self.error = self.last_id = self.persistence_ms = None
+        self.closed = False
+
+    def submit(self, result, original, annotated):
+        from time import perf_counter
+        start = perf_counter()
+        self.slots.acquire()
+        with self.lock:
+            if self.closed or self.error:
+                self.slots.release()
+                raise RuntimeError(self.error or "Writer closed")
+            self.pending += 1
+            self.peak = max(self.peak, self.pending)
+            args = (start, result, original, annotated)
+            if self.pool:
+                try:
+                    return self.pool.submit(self._save_one, *args)
+                except Exception as exc:
+                    self.pending -= 1
+                    self.failed += 1
+                    self.error = str(exc)
+                    self.slots.release()
+                    raise
+        return self._save_one(*args)
+
+    def _save_one(self, start, *args):
+        from time import perf_counter
+        try:
+            key = self.store.save_inspection(*args)
+            with self.lock:
+                self.last_id = key
+                self.completed += 1
+                self.persistence_ms = (perf_counter()-start)*1000
+            return key
+        except Exception as exc:
+            with self.lock:
+                self.error = f"{type(exc).__name__}: {exc}"
+                self.failed += 1
+            raise
+        finally:
+            with self.lock:
+                self.pending -= 1
+            self.slots.release()
+
+    def status(self):
+        with self.lock:
+            state = "failed" if self.failed else "pending" if self.pending else "completed" if self.completed else "idle"
+            return dict(storage_state=state, pending=self.pending, capacity=self.depth, peak=self.peak,
+                        completed=self.completed, failed=self.failed, storage_error=self.error,
+                        last_id=self.last_id, persistence_ms=self.persistence_ms)
+
+    def close(self):
+        with self.lock:
+            self.closed = True
+        if self.pool:
+            self.pool.shutdown(wait=True)
+        if self.error:
+            raise RuntimeError(self.error)

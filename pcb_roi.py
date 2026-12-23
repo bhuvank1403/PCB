@@ -154,17 +154,18 @@ def extract_roi(
     image: np.ndarray,
     roi_spec: ROISpec | None = None,
     allow_clip: bool = False,
+    copy: bool = True,
 ) -> tuple[np.ndarray, ResolvedROI]:
-    """Extract a contiguous copy of the ROI from a BGR image without mutating the input."""
+    """Extract a contiguous copy (or a borrowed view with copy=False) of the ROI from a BGR image without mutating the input."""
     if image is None or not isinstance(image, np.ndarray):
         raise ValueError("Input image must be a numpy ndarray.")
     if image.ndim != 3 or image.shape[2] != 3:
         raise ValueError(f"Expected HxWx3 BGR image, got shape {image.shape}.")
 
     resolved = resolve_roi(image.shape, roi_spec=roi_spec, allow_clip=allow_clip)
-    crop = np.ascontiguousarray(
-        image[resolved.y1 : resolved.y2, resolved.x1 : resolved.x2].copy()
-    )
+    crop = image[resolved.y1:resolved.y2, resolved.x1:resolved.x2]
+    if copy:
+        crop = crop.copy()
     return crop, resolved
 
 
