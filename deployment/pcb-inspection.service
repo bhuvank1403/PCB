@@ -6,7 +6,8 @@ After=local-fs.target
 Type=simple
 User=pcb
 WorkingDirectory=/opt/pcb
-ExecStart=/bin/sh /opt/pcb/deployment/launch.sh
+Environment=PCB_CONFIG=config.json
+ExecStart=/bin/sh /opt/pcb/deployment/launch.sh $PCB_CONFIG
 Restart=on-failure
 NoNewPrivileges=true
 

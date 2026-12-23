@@ -61,18 +61,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("browser", type=Path)
     parser.add_argument("--interactions", action="store_true")
+    parser.add_argument("--r2", action="store_true")
+    parser.add_argument("--serve-test", action="store_true")
     args = parser.parse_args()
+    model = Path("domain_adaptation_results/R2_onnx_optimization/R2_FP32_800.onnx" if args.r2
+                 else "onnx_export_results/M2_FP32_800.onnx")
+    folder = Path("datasets_real_world/defectdet/training_100/development_only/images") if args.r2 else DEFAULT_VAL_DIR
     with tempfile.TemporaryDirectory(prefix="pcb-browser-") as directory:
         root = Path(directory)
         page = DASHBOARD_HTML
         if args.interactions:
-            image = sorted(DEFAULT_VAL_DIR.glob("*.jpg"))[0].read_bytes()
+            image = sorted(folder.glob("*.png" if args.r2 else "*.jpg"))[0].read_bytes()
             script = INTERACTIONS.replace("BASE64_IMAGE", base64.b64encode(image).decode("ascii"))
             page = page.replace("</body>", script + "</body>")
-        with patch("pcb_dashboard.DASHBOARD_HTML", page), create_server(port=0, db_path=root / "history.sqlite") as server:
+        with patch("pcb_dashboard.DASHBOARD_HTML", page), create_server(port=0, model_path=model, replay_dir=folder, db_path=root / "history.sqlite") as server:
             thread = threading.Thread(target=server.serve_forever)
             thread.start()
             try:
+                if args.serve_test:
+                    print(server.server_port, flush=True)
+                    threading.Event().wait(100)
+                    return
                 result = subprocess.run(
                     [
                         str(args.browser), "--headless=new", "--disable-gpu", "--disable-background-networking",
@@ -82,7 +91,7 @@ def main():
                     capture_output=True, timeout=35, check=True,
                 )
                 dom = result.stdout.decode("utf-8", errors="replace")
-                assert "M2_FP32_800.onnx" in dom.split('id="sysMeta">', 1)[1].split("</div>", 1)[0]
+                assert model.name in dom.split('id="sysMeta">', 1)[1].split("</div>", 1)[0]
                 if args.interactions:
                     assert '<body data-pcb-browser-check="pass">' in dom, (
                         dom.split('id="operationStatus"', 1)[1].split("</p>", 1)[0]

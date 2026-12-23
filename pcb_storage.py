@@ -285,12 +285,17 @@ class InspectionStore:
             )
         return {"total": total, "limit": limit, "offset": offset, "items": items}
 
-    def analytics(self) -> dict[str, Any]:
+    def analytics(self, model_hash=None) -> dict[str, Any]:
         with self._lock, self._connect() as conn:
-            states = dict(conn.execute("SELECT state, count(*) FROM inspections GROUP BY state"))
-            classes = dict(conn.execute("SELECT class_name, count(*) FROM detections GROUP BY class_name"))
-            bands = dict(conn.execute("SELECT band, count(*) FROM detections GROUP BY band"))
-            recent = conn.execute("SELECT id, timing_json FROM inspections ORDER BY id DESC LIMIT 20").fetchall()
+            def query(columns, suffix, detections=False):
+                join = " JOIN detections d ON d.inspection_id=i.id" if detections else ""
+                sql = f"SELECT {columns} FROM inspections i{join} WHERE (? IS NULL OR model_hash=?) {suffix}"
+                return conn.execute(sql, (model_hash, model_hash))
+
+            states = dict(query("state, count(*)", "GROUP BY state"))
+            classes = dict(query("class_name, count(*)", "GROUP BY class_name", True))
+            bands = dict(query("band, count(*)", "GROUP BY band", True))
+            recent = query("id, timing_json", "ORDER BY id DESC LIMIT 20").fetchall()
         return {
             "inspection_count": sum(states.values()), "states": states, "classes": classes, "bands": bands,
             "recent": [{"id": row[0], "total_ms": json.loads(row[1] or "{}").get("total_ms")}
@@ -365,7 +370,7 @@ class InspectionStore:
                 rows = conn.execute(
                     """
                     SELECT i.id, i.timestamp, i.source, i.source_name, i.state,
-                           i.model_id, i.resolution, i.quality_status, i.timing_json, i.error,
+                           i.model_id, i.model_hash, i.resolution, i.quality_status, i.timing_json, i.error,
                            COUNT(d.id) AS total_det,
                            SUM(CASE WHEN d.band = 'high' THEN 1 ELSE 0 END) AS high_det,
                            SUM(CASE WHEN d.band = 'review' THEN 1 ELSE 0 END) AS review_det
@@ -385,7 +390,7 @@ class InspectionStore:
                 "source",
                 "source_name",
                 "state",
-                "model_id",
+                "model_id", "model_hash",
                 "resolution",
                 "quality_status",
                 "total_detections",
@@ -405,7 +410,7 @@ class InspectionStore:
                     sanitize_csv_cell(r["source"]),
                     sanitize_csv_cell(r["source_name"]),
                     sanitize_csv_cell(r["state"]),
-                    sanitize_csv_cell(r["model_id"]),
+                    sanitize_csv_cell(r["model_id"]), sanitize_csv_cell(r["model_hash"]),
                     int(r["resolution"]),
                     sanitize_csv_cell(r["quality_status"] or ""),
                     int(r["total_det"] or 0),

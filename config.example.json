@@ -9,5 +9,6 @@
   "storage_max_bytes": 1073741824,
   "camera": null,
   "port": 8000,
-  "roi": null
+  "roi": null,
+  "profile": "M2"
 }

@@ -1,8 +1,12 @@
 # Resource-Constrained Edge-AI System for Real-Time PCB Micro-Defect Inspection
 
-A software prototype for quality-aware bare-PCB micro-defect inspection using a standalone ONNX Runtime YOLO11n detector (`M2_FP32_800.onnx`), configurable ROI extraction, native-resolution image quality assessment, two-level confidence categorization, SQLite persistence, and a localhost web dashboard.
+A software prototype for quality-aware bare-PCB micro-defect inspection using a standalone ONNX Runtime YOLO11n detector (DeepPCB M2 or manufactured PCB R2), configurable ROI extraction, native-resolution image quality assessment, profile-specific review rules, SQLite persistence, and a localhost web dashboard.
 
-> **Current stage:** Hardened software prototype verified on Windows x86_64 with DeepPCB validation data. Physical camera acquisition, lighting, bare PCB trials and Raspberry Pi benchmarking await hardware.
+> **Current stage:** Hardened software prototype verified on Windows x86_64 with DeepPCB validation and R2 development data. Physical camera acquisition, lighting, bare PCB trials and Raspberry Pi benchmarking await hardware.
+
+[Software completion report](FINAL_SOFTWARE_COMPLETION_REPORT.md) | [Algorithms](docs/ALGORITHMS.md) | [Review 3](docs/REVIEW_3_CONTENT.md)
+
+From the repository root run .\.venv\Scripts\python.exe deployment/run.py deployment/r2.json for manufactured boards. Substitute deployment/config.json for DeepPCB. Open http://127.0.0.1:8000. See [private asset setup](docs/DEPLOYMENT_ARM.md) for the required local exports. Restart to switch profiles. R2 800 is exploratory. Every score above 0.25 requires review and quality thresholds are unvalidated.
 
 [Final hardening report](FINAL_SOFTWARE_HARDENING_REPORT.md) · [Verification commands](SOFTWARE_VERIFICATION_REPORT.md) · [Hardware validation checklist](HARDWARE_VALIDATION_CHECKLIST.md)
 

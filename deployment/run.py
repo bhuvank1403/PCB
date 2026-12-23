@@ -47,11 +47,11 @@ def main():
         camera = CameraConfig(**settings["camera"]) if settings.get("camera") is not None else None
         if args.verify:
             from pcb_inference_engine import PCBInferenceEngine
-            engine = PCBInferenceEngine(model, threads=settings["threads"])
+            engine = PCBInferenceEngine(model, profile=settings.get("profile"), threads=settings["threads"])
             print(f"{platform.platform()} | {engine.size} pixels | SHA-256 {digest}")
             return
         with create_server(
-            port=settings["port"], model_path=model, threads=settings["threads"],
+            port=settings["port"], model_path=model, profile=settings.get("profile"), threads=settings["threads"],
             db_path=base / settings["database"], quality_config=quality,
             replay_dir=base / settings["replay_dir"], storage_max_bytes=settings["storage_max_bytes"],
             roi_spec=ROISpec.from_dict(settings["roi"]), camera_config=camera,

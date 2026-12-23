@@ -13,13 +13,13 @@ Input Image (Upload / Batch / Dataset Replay / Explicit Physical Capture)
 [pcb_quality.py]       Computes 8 native-resolution quality metrics
    │                   Evaluates QualityGateConfig (disabled / advisory / enforce)
    ▼
-[pcb_inference_engine.py]  Single ONNX Runtime session per process (M2_FP32_800.onnx)
+[pcb_inference_engine.py]  Single ONNX Runtime session per process (M2 or R2 FP32)
    │                       Letterbox -> FP32 [1,3,800,800] -> Class-aware NMS (IoU 0.70, conf > 0.25)
    ▼
 [pcb_roi.py]           Restores detection boxes to full-image coordinates & clips
    │
    ▼
-[pcb_inspection.py]    Two-level confidence categorization (High > 0.55, Review 0.25–0.55)
+[pcb_inspection.py]    M2 confidence categorization (High > 0.55, Review 0.25–0.55)
    │                   Explicit state precedence: ERROR > REACQUIRE_REQUIRED > DEFECT_FLAGGED > REVIEW_REQUIRED > NO_DEFECT_DETECTED
    ▼
 [pcb_storage.py]       Transactional SQLite persistence (inspections + detections) & safe CSV export
@@ -58,8 +58,15 @@ The database uses WAL, foreign keys and transactional inspection/detection inser
 ## State Precedence Policy
 1. **ERROR**: Invalid/unreadable image, failed ROI, model error, or non-finite output.
 2. **REACQUIRE_REQUIRED**: Active `enforce` quality gate rejected the frame.
-3. **DEFECT_FLAGGED**: At least one detection with `score > 0.55` (also displays `review` detections and any quality warnings).
-4. **REVIEW_REQUIRED**: No `high` detections, but at least one `review` detection (`0.25 < score <= 0.55`) OR an `advisory` quality warning.
+3. **DEFECT_FLAGGED**: M2 only. At least one detection with `score > 0.55` (also displays `review` detections and any quality warnings).
+4. **REVIEW_REQUIRED**: R2 scores above 0.25 always require review. For M2, no high detections, but at least one `review` detection (`0.25 < score <= 0.55`) OR an `advisory` quality warning.
 5. **NO_DEFECT_DETECTED**: The inspection retained zero visual detections above 0.25, and the quality policy did not require action. Electrical integrity requires separate testing.
 
 Confidence scores are detector outputs and are not calibrated probabilities.
+
+
+## Profile boundary
+
+Startup pins one verified byte stream to a session. SHA-256 selects the expected profile and resolution. The engine checks metadata order and FP32 shapes before serving requests. No HTTP route changes the model. Upload, replay and camera capture share the same operation lock. R2 forces advisory quality even on per-image overrides. An inference exception produces ERROR without an annotated verdict.
+
+Each inspection stores model filename, hash, resolution and per-detection names. History spans profiles and renders stored labels. Analytics use the active hash, including recent latency. Existing rows need no schema change. CSV includes the hash. See [algorithms](ALGORITHMS.md).

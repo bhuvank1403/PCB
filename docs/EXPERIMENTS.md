@@ -73,3 +73,14 @@ Fresh Windows replay measured 118.95 ms before hardening and 119.91 ms after. Th
 - [ ] Profile capture-to-decision on native Raspberry Pi hardware and verify optical coverage using calibrated optics and externally adjudicated physical defects.
 
 [Dataset audit](../REAL_WORLD_DATASET_AUDIT.md) · [Frozen baseline report](../DOMAIN_ADAPTATION_BASELINE_REPORT.md) · [Training plan](../REAL_WORLD_TRAINING_PLAN.md)
+
+
+## Manufactured PCB follow-up
+
+R1 used generic YOLO11n initialization. R2 transferred DeepPCB M2 weights. Both used 199 development images with 957 labels from one linked family, AdamW, 100 epochs, 960 pixels, batch four and seed 42. At 960, five-class R1 versus R2 precision was 83.33% versus 82.20%, recall 83.33% versus 85.09%, and mAP50-95 54.11% versus 50.13%. R2 found two more defects but also produced two more false positives. Its selection is provisional.
+
+Prior R2 CPU export measurements at 640/800/960 gave 34.53/53.48/78.59 ms mean raw inference and 70.64/98.43/99.79% development recall. The middle export preserves much of the in-sample recall at lower cost than 960. No thresholds were fitted in this integration.
+
+R2 at 960 achieved 85.09% five-class recall (97/114), 86.17% shared four-class recall (81/94) and 78.26% short-circuit recall (18/23). The frozen holdout contains only 24 previously explored images from two candidate design families. R2 at 800 achieved 98.43% development recall in-sample. Generalization at 800 remains unverified. There is no verified defect-free board cohort. Independent physical PCB validation is necessary. Optical inspection cannot detect every electrical or hidden defect.
+
+See [integrated laptop timing](r2_benchmark.json) and [development parity](r2_parity.json).

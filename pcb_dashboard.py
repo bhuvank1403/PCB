@@ -215,7 +215,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       </form>
       <img id="preview" alt="Selected PCB preview" hidden>
       <p class="muted" style="margin-top:8px;">
-        Single-image inspection (max 16 MB). High confidence &gt; 0.55; Review 0.25&ndash;0.55.
+        Single-image inspection (max 16 MB). <span id="policy"></span> Scores are uncalibrated. Optical results cannot certify a board.
         Confidence scores are not calibrated probabilities.
       </p>
     </section>
@@ -307,7 +307,7 @@ let busy = false;
 let replayAvailable = false;
 const byId = id => document.getElementById(id);
 const states = ['DEFECT_FLAGGED', 'REVIEW_REQUIRED', 'REACQUIRE_REQUIRED', 'NO_DEFECT_DETECTED', 'ERROR'];
-const classes = ['open', 'short', 'mousebite', 'spur', 'copper', 'pin-hole'];
+const classes = ['open', 'short', 'mousebite', 'spur', 'copper', 'pin-hole', 'open_circuit', 'short_circuit', 'spurious_copper', 'missing_pad'];
 const sources = {upload: 'Image upload', dataset_replay: 'Dataset replay', simulated_camera: 'Simulated camera', physical_camera: 'Physical camera'};
 const filters = byId('historyFilters');
 for (const [name, values] of Object.entries({state: states, source: Object.keys(sources), defect: classes})) {
@@ -343,10 +343,13 @@ async function loadHealth() {
   const r = await fetch('/api/health');
   const d = await r.json();
   replayAvailable = d.replay_images_available > 0;
+  byId('policy').textContent = d.profile === 'R2'
+    ? 'R2 exploratory scores > 0.25 require review. Quality thresholds are unvalidated.'
+    : 'M2 high > 0.55, review > 0.25 through 0.55.';
   byId('cameraBtn').hidden = !d.camera_configured;
   setBusy(busy);
   document.getElementById('sysMeta').textContent =
-    `${d.status} · ${d.platform} · ${d.threads} CPU threads | ${d.model_id} · ${d.resolution}×${d.resolution} | Quality gate ${d.quality_gate_mode}\nSHA-256 ${d.model_hash}\nImage upload · Dataset replay (${d.replay_images_available} images) · ${d.camera}${d.storage.warning ? ' · Storage budget nearly full' : ''}`;
+    `${d.status} · ${d.platform} · ${d.threads} CPU threads | ${d.profile} / ${d.classes.length} classes | ${d.model_id} · ${d.resolution}×${d.resolution} | Quality gate ${d.quality_gate_mode}\nSHA-256 ${d.model_hash}\nImage upload · Dataset replay (${d.replay_images_available} images) · ${d.camera}${d.storage.warning ? ' · Storage budget nearly full' : ''}`;
 }
 
 function renderInspection(d) {
@@ -354,7 +357,7 @@ function renderInspection(d) {
   const badge = document.getElementById('resState');
   badge.textContent = d.state;
   badge.className = 'badge state-' + d.state;
-  document.getElementById('resName').textContent = `#${d.id} ${d.source_name}`;
+  document.getElementById('resName').textContent = `#${d.id} ${d.source_name} | ${d.model_id} (${d.resolution})`;
   document.getElementById('resSource').textContent = sources[d.source] || d.source;
   const t = d.timings_ms || {};
   document.getElementById('resTiming').textContent = [
@@ -389,7 +392,7 @@ function renderInspection(d) {
   const q = d.quality;
   if (q) {
     const m = q.metrics || {};
-    byId('qualityBox').textContent = [q.gate_status, ...(q.reasons || []),
+    byId('qualityBox').textContent = [d.error, q.calibration_status, q.gate_status, ...(q.reasons || []),
       ...Object.entries(m).map(([name, value]) => `${name} ${value.toFixed(2)}`)].join('\n');
   } else {
     document.getElementById('qualityBox').textContent = d.error ? `Error: ${d.error}` : 'No quality data.';
@@ -418,7 +421,7 @@ async function loadHistory() {
   body.replaceChildren();
   for (const row of d.items) {
     const tr = appendRow(body, ['', row.timestamp.slice(0, 19), sources[row.source] || row.source,
-      row.source_name, row.state, row.high_det, row.review_det, row.quality_status || '—', row.total_ms.toFixed(1)]);
+      row.source_name + " / " + row.model_id, row.state, row.high_det, row.review_det, row.quality_status || '—', row.total_ms.toFixed(1)]);
     const open = document.createElement('button');
     open.textContent = '#' + row.id;
     open.addEventListener('click', () => loadInspection(row.id));
@@ -426,8 +429,8 @@ async function loadHistory() {
   }
   const data = await (await fetch('/api/analytics')).json();
   byId('analytics').textContent = [
-    `${data.inspection_count} inspections · ${data.bands.high || 0} high-confidence detections · ${data.states.REVIEW_REQUIRED || 0} review-required inspections`,
-    classes.map(name => `${name} ${data.classes[name] || 0}`).join(' · '),
+    `${data.model} | ${data.inspection_count} inspections · ${data.bands.high || 0} high-confidence detections · ${data.states.REVIEW_REQUIRED || 0} review-required inspections`,
+    data.labels.map(name => `${name} ${data.classes[name] || 0}`).join(' · '),
     states.map(name => `${name} ${data.states[name] || 0}`).join(' · '),
     'Recent latency (ms) ' + data.recent.filter(row => row.total_ms !== null).map(row => row.total_ms.toFixed(1)).join(' → ')
   ].join('\n');
@@ -605,6 +608,7 @@ def make_handler(ctx: DashboardContext):
                         "camera": "Physical camera configured (availability checked on capture)" if ctx.camera_config else "Physical camera disabled",
                         "camera_configured": ctx.camera_config is not None,
                         "storage": ctx.store.storage_status(),
+                        "profile": ctx.service.profile, "classes": list(ctx.service.engine.names.values()),
                         "model_id": ctx.service.model_id,
                         "model_hash": ctx.service.model_hash,
                         "resolution": int(ctx.service.engine.size),
@@ -632,7 +636,8 @@ def make_handler(ctx: DashboardContext):
                 return
 
             if path == "/api/analytics":
-                self._send_json(200, ctx.store.analytics())
+                self._send_json(200, dict(ctx.store.analytics(ctx.service.model_hash),
+                                          labels=list(ctx.service.engine.names.values()), model=ctx.service.model_id))
                 return
 
             if path == "/api/export":
@@ -688,11 +693,17 @@ def make_handler(ctx: DashboardContext):
 
             handler = {"/api/inspect": self._handle_inspect, "/api/replay": self._handle_replay,
                        "/api/camera": self._handle_camera}.get(path)
-            if handler is None:
-                self._send_json(404, {"error": "Not found."})
-                return
-            if not ctx.operation.acquire(blocking=False):
-                self._send_json(409, {"error": "An inspection or replay is already running."})
+            if handler is None or not ctx.operation.acquire(blocking=False):
+                # Avoid Windows resetting the response on close with unread control data.
+                if content_length <= 4096:
+                    try:
+                        self._read_body(content_length)
+                    except (ValueError, OSError):
+                        return
+                if handler is None:
+                    self._send_json(404, {"error": "Not found."})
+                else:
+                    self._send_json(409, {"error": "An inspection or replay is already running."})
                 return
             try:
                 handler(content_length)
@@ -769,6 +780,8 @@ def make_handler(ctx: DashboardContext):
 
         def _handle_camera(self, content_length: int) -> None:
             if ctx.camera_config is None:
+                if content_length <= 32:
+                    self._read_body(content_length)
                 raise CameraUnavailable("Physical camera is disabled.")
             if content_length > 32:
                 self._send_json(413, {"error": "Camera body exceeds 32 bytes."})
@@ -785,10 +798,10 @@ def make_handler(ctx: DashboardContext):
             if content_length > 4096:
                 self._send_json(413, {"error": "Replay body exceeds 4096 bytes."})
                 return
+            raw = self._read_body(content_length)
             if not ctx.replay_manifest:
                 self._send_json(404, {"error": "No validation replay dataset available locally."})
                 return
-            raw = self._read_body(content_length)
             try:
                 body = json.loads(raw.decode("utf-8"))
                 if not isinstance(body, dict) or body.keys() - {"start_index", "count"}:
@@ -843,11 +856,12 @@ def create_server(
     storage_max_bytes: int = 1024 ** 3,
     roi_spec: ROISpec | None = None,
     camera_config: CameraConfig | None = None,
+    profile: str | None = None,
 ) -> ThreadingHTTPServer:
     if host not in {"localhost", "127.0.0.1"}:
         raise ValueError("The dashboard requires a loopback bind address.")
     service = PCBInspectionService(
-        model_path=model_path,
+        model_path=model_path, profile=profile,
         threads=threads,
         quality_config=quality_config,
         roi_spec=roi_spec,

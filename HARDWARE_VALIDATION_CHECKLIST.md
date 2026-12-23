@@ -12,3 +12,11 @@ All physical checks are BLOCKED pending equipment. Run the camera only during an
 - [ ] Calibrate quality rules on physical acquisitions with repeat captures under controlled blur, noise, exposure and pose changes. Measure clean acceptance and unreliable-image recall on separate boards. Keep advisory mode until the physical evidence supports any enforcement decision.
 - [ ] Run the deterministic ARM replay protocol and an independent sustained camera run. Record stage latency, p95, throughput, RSS, temperature, throttling and power using actual instrumentation. Compare reported frame count with successful captures and persisted inspections.
 - [ ] Repeat after reboot and inspect storage growth, checkpoint behavior, disk-full recovery and operator response to `ERROR` and `REACQUIRE_REQUIRED`.
+
+
+## R2 800 release evidence - BLOCKED
+
+- [ ] Verify the R2 hash and five labels on ARM64. Measure cold start, warmed latency distributions, image storage, RSS, temperature and throttling under sustained load.
+- [ ] Record scale, lighting, focus, motion, exposure and ROI limits on independently sourced boards.
+- [ ] Separate design families before calibration. Freeze thresholds before independent evaluation. Measure short-circuit misses, per-class recall and false alarms on verified good boards.
+- [ ] Keep electrical testing separate. NO_DEFECT_DETECTED provides no manufacturing or electrical certification.

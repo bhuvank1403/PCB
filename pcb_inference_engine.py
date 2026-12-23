@@ -1,3 +1,5 @@
+import ast
+import hashlib
 from pathlib import Path
 from time import perf_counter
 
@@ -32,6 +34,21 @@ CLASS_COLORS = {
 # ==========================================
 # LETTERBOX PREPROCESSING
 # ==========================================
+
+NAMES = {
+    "M2": CLASS_NAMES,
+    "R2": dict(enumerate(("open_circuit", "short_circuit", "spur", "spurious_copper", "missing_pad"))),
+}
+COLORS = {"M2": CLASS_COLORS, "R2": {i: CLASS_COLORS[j] for i, j in enumerate((0, 1, 3, 4, 5))}}
+EXPORTS = {
+    "3782070c7063a93bf9d10aaa832e94f738c70ea30ee857066a481436f2268e3a": ('M2', 640),
+    "abfd1b470a6f6feca30da347ea3645250c31f3d30f95e18f551da2e54372c759": ('M2', 800),
+    "f923dd42cb592d678258e70eb68c25294e871f405c023085f9b93ceccbf75fd8": ('M2', 960),
+    "b0e7520d0971fb3182dd2a751ede7cc3eaa2e89d6a53aa141c582333cf9df17d": ('R2', 640),
+    "4f5369860e3e1d4e1192ad07b2e2affd0ecbd18ddae2483feb45e543a3372b2c": ('R2', 800),
+    "e8baacd47984e00447014a8f53260223a0e829eecde830b90f169a3f16a3f1b0": ('R2', 960),
+}
+
 
 def letterbox(image, size):
 
@@ -244,7 +261,7 @@ def decode_predictions(
     if (
         prediction.ndim != 3
         or prediction.shape[0] != 1
-        or prediction.shape[1] != 10
+        or prediction.shape[1] not in (9, 10) or prediction.shape[2] == 0
     ):
 
         raise RuntimeError(
@@ -348,7 +365,8 @@ class PCBInferenceEngine:
         threads=4,
         confidence=0.25,
         iou_threshold=0.7,
-        max_det=300
+        max_det=300,
+        profile=None,
     ):
 
         self.model_path = Path(
@@ -361,6 +379,14 @@ class PCBInferenceEngine:
                 self.model_path
             )
 
+        data = self.model_path.read_bytes()
+        self.digest = hashlib.sha256(data).hexdigest()
+        if self.digest not in EXPORTS:
+            raise ValueError("Unknown model SHA-256")
+        self.profile, expected_size = EXPORTS[self.digest]
+        if profile is not None and profile != self.profile:
+            raise ValueError("Model profile mismatch")
+        self.names = NAMES[self.profile]
         self.confidence = confidence
 
         self.iou_threshold = (
@@ -389,11 +415,16 @@ class PCBInferenceEngine:
         )
 
         self.session = ort.InferenceSession(
-            str(self.model_path),
+            data,
             sess_options=options,
             providers=["CPUExecutionProvider"]
         )
 
+        metadata = self.session.get_modelmeta().custom_metadata_map
+        if ast.literal_eval(metadata.get("names", "{}")) != self.names:
+            raise ValueError("Invalid class order")
+        if len(self.session.get_inputs()) != 1 or len(self.session.get_outputs()) != 1:
+            raise ValueError("Expected one input and one output")
         input_info = (
             self.session.get_inputs()[0]
         )
@@ -422,10 +453,10 @@ class PCBInferenceEngine:
 
         self.size = shape[2]
 
-        if input_info.type != "tensor(float)":
+        if self.size != expected_size or any(t.type != "tensor(float)" for t in (input_info, output_info)):
 
             raise RuntimeError(
-                "Expected FP32 input."
+                "Invalid export resolution or tensor type."
             )
 
         expected_candidates = sum(
@@ -434,7 +465,7 @@ class PCBInferenceEngine:
         )
 
         expected_output = [
-            1, 10, expected_candidates
+            1, 4 + len(self.names), expected_candidates
         ]
 
         if list(output_info.shape) != expected_output:
@@ -444,6 +475,7 @@ class PCBInferenceEngine:
                 f"{output_info.shape}"
             )
 
+        self.output_shape = tuple(expected_output)
         print(
             "PCB inference engine initialized."
         )
@@ -509,6 +541,8 @@ class PCBInferenceEngine:
 
         post_start = perf_counter()
 
+        if prediction.shape != self.output_shape:
+            raise RuntimeError("Invalid runtime output shape")
         detections = decode_predictions(
             prediction=prediction,
             original_shape=image.shape,
@@ -542,7 +576,7 @@ class PCBInferenceEngine:
 # VISUALIZATION
 # ==========================================
 
-def draw_detections(image, detections):
+def draw_detections(image, detections, profile="M2"):
 
     result = image.copy()
 
@@ -557,10 +591,10 @@ def draw_detections(image, detections):
 
         cls = int(detection[5])
 
-        color = CLASS_COLORS[cls]
+        color = COLORS[profile][cls]
 
         label = (
-            f"{CLASS_NAMES[cls]} "
+            f"{NAMES[profile][cls]} "
             f"{score:.2f}"
         )
 

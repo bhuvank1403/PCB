@@ -49,7 +49,7 @@ PCB_THREADS=4 sh deployment/benchmark.sh onnx_export_results/M2_FP32_800.onnx ru
 
 Create the output parent directory first and choose a fresh run directory. The script uses 50 validation frames, seed 42, five warmups and SQLite metadata persistence. Use `PCB_VALIDATION_DIR` to name another copy of the same manifest source. Measurements remain local to the board running the script.
 Run the same preloaded sample manifest across:
-- **Models:** `M2_FP32_640.onnx`, `M2_FP32_800.onnx`, `M2_FP32_960.onnx`, and `M2_INT8_QDQ_640.onnx` (candidate).
+- **Models:** `M2_FP32_640.onnx`, `M2_FP32_800.onnx`, `M2_FP32_960.onnx`, and the three R2 FP32 exports using manufactured PCB inputs.
 - **Thread counts:** `1`, `2`, `4`.
 - **Protocol:** Warmup runs followed by repeated measured runs; record mean, median, p95 latency, throughput (FPS), sampled RSS (MiB), CPU temperature / throttling (`vcgencmd measure_temp`, `vcgencmd get_throttled`), OS/ORT/OpenCV versions, accuracy verification, and physical camera loop latency separately.
 - **Resolution lock:** Select the final edge resolution only after measuring actual ARM resource usage and accuracy tradeoffs.
@@ -70,3 +70,39 @@ If startup fails, verify the configured model path and digest, the quality JSON 
 - [ ] Physically independent holdout evaluation, board-level false acceptance/rejection, and repeatability testing.
 
 [Physical calibration and evaluation checklist](../HARDWARE_VALIDATION_CHECKLIST.md)
+
+
+## Private installation for both profiles
+
+With the runtime already at /opt/pcb, mount the private export folder at /mnt/pcb with its repository layout. Run as the installation owner with the pcb service account able to read the files. No datasets or models come from Git.
+
+~~~sh
+cd /opt/pcb
+r=domain_adaptation_results/R2_onnx_optimization
+mkdir -p "$r" onnx_export_results runtime_data
+cp -n /mnt/pcb/"$r"/R2_FP32_800.onnx "$r"/
+cp -n /mnt/pcb/onnx_export_results/M2_FP32_800.onnx onnx_export_results/
+sh deployment/install.sh
+.venv-arm/bin/python deployment/run.py deployment/config.json --verify
+.venv-arm/bin/python deployment/run.py deployment/r2.json --verify
+sh deployment/launch.sh r2.json
+~~~
+
+Expected R2 SHA-256 is 4f5369860e3e1d4e1192ad07b2e2affd0ecbd18ddae2483feb45e543a3372b2c. If access fails, check read permission under the actual service account. Stop the manual server before installing the unit. Ensure runtime_data is writable by pcb. The unit defaults to M2. For R2 use a systemd override with [Service] and Environment=PCB_CONFIG=r2.json on separate lines.
+
+~~~sh
+sudo install -m 644 deployment/pcb-inspection.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl edit pcb-inspection.service
+sudo systemctl enable --now pcb-inspection.service
+journalctl -u pcb-inspection.service -n 30
+~~~
+
+Use the configured development_only/images directory for optional local R2 replay. For the full protocol use the same private development layout and development_manifest.json under domain_adaptation_results/defectdet_training_readiness. Stop the service and use a fresh writable project copy so the generated docs/r2_benchmark.json does not replace laptop measurements. Provide temporary disk space for both PNGs per image.
+
+~~~sh
+PCB_THREADS=4 PCB_VALIDATION_DIR=datasets_real_world/defectdet/training_100/development_only/images sh deployment/benchmark.sh domain_adaptation_results/R2_onnx_optimization/R2_FP32_800.onnx runtime_data/r2_trial01
+.venv-arm/bin/python verify_r2_runtime.py
+~~~
+
+The first command preloads frames and persists metadata only. The second includes decoding and image storage. Native parity is a workstation-only check. No ARM performance has been measured.

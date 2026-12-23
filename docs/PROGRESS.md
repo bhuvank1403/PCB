@@ -66,3 +66,10 @@
 - [ ] Validate Pi ARM64 runtime, physical camera, controlled illumination and labeled physical boards.
 
 The earlier ROI diagnosis above records the historical investigation. The effective per-axis resize gain explains the discrepancy against the installed reference, and the hardening verification uses the required 0.99 threshold. [Final report](../FINAL_SOFTWARE_HARDENING_REPORT.md)
+
+
+## 2026-12-23
+
+COMPLETE | Dual FP32 profiles, R2 review policy, model-specific dashboard analytics, mixed history, native parity, Windows benchmark and deployment preparation. See [completion report](../FINAL_SOFTWARE_COMPLETION_REPORT.md).
+
+BLOCKED | Native ARM measurements, physical optics and independent good and defective board validation.

@@ -1,0 +1,14 @@
+{
+  "model": "../domain_adaptation_results/R2_onnx_optimization/R2_FP32_800.onnx",
+  "sha256": "4f5369860e3e1d4e1192ad07b2e2affd0ecbd18ddae2483feb45e543a3372b2c",
+  "threads": 4,
+  "quality_config": "../quality_gate_results/quality_gate_config.json",
+  "quality_mode": "advisory",
+  "database": "../runtime_data/pcb_inspections.sqlite3",
+  "replay_dir": "../datasets_real_world/defectdet/training_100/development_only/images",
+  "storage_max_bytes": 1073741824,
+  "roi": null,
+  "camera": null,
+  "port": 8000,
+  "profile": "R2"
+}

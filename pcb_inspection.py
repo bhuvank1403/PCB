@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 import hashlib
 import os
 from datetime import datetime, timezone
@@ -12,7 +13,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from pcb_inference_engine import CLASS_COLORS, CLASS_NAMES, PCBInferenceEngine
+from pcb_inference_engine import COLORS, NAMES, CLASS_NAMES, PCBInferenceEngine
 from pcb_quality import QualityGateConfig, assess_image_quality
 from pcb_roi import ROISpec, ResolvedROI, extract_roi, restore_roi_detections
 
@@ -42,11 +43,12 @@ def compute_sha256(path: Path) -> str:
 def categorize_detections(
     detections: np.ndarray,
     review_threshold: float = REVIEW_CONF_THRESHOLD,
-    high_threshold: float = HIGH_CONF_THRESHOLD,
+    high_threshold: float | None = HIGH_CONF_THRESHOLD,
+    names=CLASS_NAMES,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, int]]]:
     """Convert Nx6 detections into JSON-serializable records with confidence bands."""
     class_counts: dict[str, dict[str, int]] = {
-        name: {"total": 0, "high": 0, "review": 0} for name in CLASS_NAMES.values()
+        name: {"total": 0, "high": 0, "review": 0} for name in names.values()
     }
     records: list[dict[str, Any]] = []
 
@@ -58,8 +60,8 @@ def categorize_detections(
         if score <= review_threshold:
             continue
         cls_id = int(row[5])
-        cls_name = CLASS_NAMES.get(cls_id, f"class_{cls_id}")
-        band = "high" if score > high_threshold else "review"
+        cls_name = names[cls_id]
+        band = "high" if high_threshold is not None and score > high_threshold else "review"
 
         if cls_name not in class_counts:
             class_counts[cls_name] = {"total": 0, "high": 0, "review": 0}
@@ -119,6 +121,8 @@ def draw_inspection_result(
     resolved_roi: ResolvedROI | None = None,
 ) -> np.ndarray:
     """Render detections, ROI bounds, state banner, and compact legend without obscuring defects."""
+    profile = result.get("profile", "M2")
+    colors = COLORS[profile]
     canvas = image.copy()
     h, w = canvas.shape[:2]
 
@@ -137,7 +141,7 @@ def draw_inspection_result(
         x2 = int(round(det["x2"]))
         y2 = int(round(det["y2"]))
         cls_id = int(det["class_id"])
-        color = CLASS_COLORS.get(cls_id, (255, 255, 255))
+        color = colors.get(cls_id, (255, 255, 255))
         thickness = 2 if det["band"] == "high" else 1
         cv2.rectangle(canvas, (x1, y1), (x2, y2), color, thickness)
         tag = "H" if det["band"] == "high" else "R"
@@ -184,8 +188,8 @@ def draw_inspection_result(
     )
 
     x_cursor = 10
-    for cls_id, cls_name in CLASS_NAMES.items():
-        c = CLASS_COLORS[cls_id]
+    for cls_id, cls_name in NAMES[profile].items():
+        c = colors[cls_id]
         cv2.rectangle(out, (x_cursor, h + header_h + 7), (x_cursor + 10, h + header_h + 17), c, -1)
         cv2.putText(
             out,
@@ -197,7 +201,7 @@ def draw_inspection_result(
             1,
             cv2.LINE_AA,
         )
-        x_cursor += 92
+        x_cursor += max(92, 24 + 8 * len(cls_name))
 
     return out
 
@@ -216,6 +220,7 @@ class PCBInspectionService:
         quality_config: QualityGateConfig | None = None,
         roi_spec: ROISpec | None = None,
         allow_roi_clip: bool = False,
+        profile: str | None = None,
     ) -> None:
         env_model = os.environ.get("PCB_MODEL_PATH")
         if type(threads) is not int or threads < 1:
@@ -234,7 +239,6 @@ class PCBInspectionService:
 
         self.model_path = chosen_model
         self.model_id = chosen_model.name
-        self.model_hash = compute_sha256(chosen_model)
         self.review_threshold = float(review_threshold)
         self.high_threshold = float(high_threshold)
         self.quality_config = quality_config or QualityGateConfig.from_json(DEFAULT_QUALITY_PATH)
@@ -247,7 +251,20 @@ class PCBInspectionService:
             confidence=self.review_threshold,
             iou_threshold=iou_threshold,
             max_det=max_det,
+            profile=profile,
         )
+        self.model_hash = self.engine.digest
+        self.profile = self.engine.profile
+        if self.profile == "R2":
+            if review_threshold != 0.25:
+                raise ValueError("R2 requires exploratory confidence >0.25")
+            self.high_threshold = None
+            self.quality_config = self._quality(self.quality_config)
+
+    def _quality(self, config):
+        if self.profile == "R2":
+            return replace(config, mode="advisory", status="unvalidated_manufactured_pcb")
+        return config
 
     def inspect_image(
         self,
@@ -264,6 +281,8 @@ class PCBInspectionService:
         active_roi_spec = roi_spec if roi_spec is not None else self.default_roi_spec
         active_q_cfg = quality_config if quality_config is not None else self.quality_config
 
+        active_q_cfg = self._quality(active_q_cfg)
+        names = self.engine.names
         timings = {
             "read_ms": float(read_ms),
             "roi_ms": 0.0,
@@ -283,13 +302,13 @@ class PCBInspectionService:
                 "source": source,
                 "source_name": source_name,
                 "timestamp_utc": timestamp_utc,
-                "model_id": self.model_id,
+                "profile": self.profile, "model_id": self.model_id,
                 "model_hash": self.model_hash,
                 "resolution": int(self.engine.size),
                 "review_threshold": self.review_threshold,
                 "high_threshold": self.high_threshold,
                 "detections": [],
-                "class_counts": {n: {"total": 0, "high": 0, "review": 0} for n in CLASS_NAMES.values()},
+                "class_counts": {n: {"total": 0, "high": 0, "review": 0} for n in names.values()},
                 "roi": resolved.to_dict() if resolved is not None else None,
                 "quality": None,
                 "timings_ms": timings,
@@ -325,7 +344,7 @@ class PCBInspectionService:
             return _error_response(f"Quality assessment failed: {exc}", resolved=resolved_roi)
 
         det_records: list[dict[str, Any]] = []
-        class_counts = {n: {"total": 0, "high": 0, "review": 0} for n in CLASS_NAMES.values()}
+        class_counts = {n: {"total": 0, "high": 0, "review": 0} for n in names.values()}
         error_msg: str | None = None
 
         if not quality_result["rejected"]:
@@ -339,7 +358,7 @@ class PCBInspectionService:
                 det_records, class_counts = categorize_detections(
                     restored,
                     review_threshold=self.review_threshold,
-                    high_threshold=self.high_threshold,
+                    high_threshold=self.high_threshold, names=names,
                 )
             except Exception as exc:
                 error_msg = f"Inference failed: {exc}"
@@ -351,7 +370,7 @@ class PCBInspectionService:
             "source": source,
             "source_name": source_name,
             "timestamp_utc": timestamp_utc,
-            "model_id": self.model_id,
+            "profile": self.profile, "model_id": self.model_id,
             "model_hash": self.model_hash,
             "resolution": int(self.engine.size),
             "review_threshold": self.review_threshold,

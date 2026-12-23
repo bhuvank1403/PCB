@@ -85,6 +85,11 @@ class StorageAndHTTPTests(unittest.TestCase):
             self.assertEqual(self.request("/api/inspect", b"image")[0], 409)
         self.assertEqual(self.request("/api/camera", b"{}")[0], 503)
 
+    def test_no_live_model_switch(self):
+        with self.context.operation:
+            self.assertEqual(self.request("/api/model", b'{"profile":"R2"}')[0], 404)
+        self.assertEqual(self.request("/api/model", b'{"profile":"R2"}')[0], 404)
+
     def test_upload_validation(self):
         content_type = "multipart/form-data; boundary=pcb"
         part = b'--pcb\r\nContent-Disposition: form-data; name="image"; filename="x.png"\r\n\r\ninvalid\r\n'
